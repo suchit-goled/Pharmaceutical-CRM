@@ -48,7 +48,7 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
     """
     Deterministic rule-based pharmaceutical interaction extractor used when
     the external LLM provider is offline, unreachable, or unconfigured.
-    Guarantees 100% uptime and predictability under enterprise load.
+    This heuristic fallback is not an evaluated clinical or predictive model.
     """
     today = date.today().isoformat()
     lines = prompt.split("\n")
@@ -105,7 +105,7 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
             break
 
     # 4. Product extraction
-    product = "Telmisartan 40mg"
+    product = ""
     known_products = [
         "Telmisartan 40mg", "Telmisartan", "Augmentin 625mg", "Augmentin", 
         "Dolo 650", "Glycomet 500mg SR", "Glycomet", "Pan-D", "Azithromycin 500mg", 
@@ -140,8 +140,8 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
     followUp = date.fromordinal(date.today().toordinal() + 14).isoformat()
 
     return {
-        "doctor": doctor or "Dr. Gregory House",
-        "hospital": hospital or "MedIntel Specialty Hospital",
+        "doctor": doctor,
+        "hospital": hospital,
         "specialization": specialization,
         "interactionType": "In-Person Detailing",
         "visitDate": today,

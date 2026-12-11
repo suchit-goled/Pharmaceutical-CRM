@@ -60,7 +60,7 @@ export default function InteractionForm() {
   const saveInteraction = async () => {
     try {
       setSavingInteraction(true);
-      await api.post("/save", interaction);
+      await api.post("/api/interactions", interaction);
       showToast("Call Report Saved to CRM Successfully!", "success");
     } catch (err) {
       console.error(err);
@@ -120,7 +120,7 @@ export default function InteractionForm() {
 
       // 2. Also log in CRM Interaction store
       try {
-        await api.post("/save", interaction);
+        await api.post("/api/interactions", interaction);
       } catch (e) {
         console.warn("CRM interaction secondary save: ", e);
       }
@@ -182,7 +182,7 @@ export default function InteractionForm() {
                   Medical Report Successfully Generated &amp; Saved!
                 </h4>
                 <p className="text-xs text-emerald-700 mt-0.5">
-                  Saved into your Central Health EHR Records under CDSCO / DPDPA guidelines.
+                  Saved as a demonstration record. This is not a certified clinical EHR.
                 </p>
               </div>
             </div>
@@ -395,7 +395,7 @@ export default function InteractionForm() {
             </h3>
           </div>
           <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
-            AI Confidence: {interaction.confidence}%
+            Illustrative AI score: {interaction.confidence}%
           </span>
         </div>
 
@@ -551,11 +551,11 @@ export default function InteractionForm() {
 
               <div className="pt-2 text-[11px] text-slate-500 flex items-center justify-between">
                 <span>Follow-Up Review: {interaction.followUp || "4 Weeks"}</span>
-                <span>AI Confidence: {interaction.confidence || 88}%</span>
+                <span>Illustrative AI score: {interaction.confidence || 88}%</span>
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-200 text-[10px] text-slate-400 text-center">
-                Generated via MedIntel AI Clinical Detailing • CDSCO &amp; NMC Telemedicine Compliant (2020)
+                AI-generated draft • Human review required • No regulatory certification claimed
               </div>
             </div>
 

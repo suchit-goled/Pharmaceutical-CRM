@@ -74,7 +74,7 @@ def ensure_db_initialized():
         db = SessionLocal()
         try:
             user_count = db.query(models.User).count()
-            if user_count == 0:
+            if user_count == 0 and settings.DEMO_MODE:
                 logger.info("No users found. Auto-seeding Indian Healthcare test accounts...")
                 import seed_indian_data
                 seed_indian_data.SessionLocal = SessionLocal

@@ -109,19 +109,11 @@ def readiness_check(db: Session = Depends(get_db)):
 # ---------------------------------------------------------
 # Authentication & User Management
 # ---------------------------------------------------------
-DEMO_CREDENTIALS = {
-    "admin@medintelcrm.com": ("AdminPassword123!", "ADMIN"),
-    "medical.director@medintelcrm.com": ("MedDirector123!", "MEDICAL_DIRECTOR"),
-    "patient.john@example.com": ("PatientPassword123!", "PATIENT"),
-    "pharmacist.mike@example.com": ("PharmacistPassword123!", "PHARMACIST"),
-    "rep1@medintelcrm.com": ("RepPassword123!", "SALES_REP"),
-}
-
 @app.post("/api/auth/login", response_model=schemas.TokenResponse, tags=["Authentication"])
 def login(creds: schemas.LoginRequest, request: Request, db: Session = Depends(get_db)):
     from sqlalchemy import func
     clean_email = creds.email.strip().lower()
-    clean_pass = creds.password.strip()
+    clean_pass = creds.password
 
     try:
         user = db.query(models.User).filter(func.lower(models.User.email) == clean_email).first()
@@ -140,19 +132,6 @@ def login(creds: schemas.LoginRequest, request: Request, db: Session = Depends(g
             user = db.query(models.User).filter(func.lower(models.User.email) == clean_email).first()
         except Exception:
             pass
-
-    # Resilient demo account self-healing
-    if clean_email in DEMO_CREDENTIALS and clean_pass == DEMO_CREDENTIALS[clean_email][0]:
-        if not user:
-            import seed_indian_data
-            from database import SessionLocal
-            seed_indian_data.SessionLocal = SessionLocal
-            seed_indian_data.seed_india()
-            user = db.query(models.User).filter(func.lower(models.User.email) == clean_email).first()
-        elif not verify_password(clean_pass, user.hashed_password):
-            user.hashed_password = hash_password(clean_pass)
-            db.commit()
-            db.refresh(user)
 
     if not user or not verify_password(clean_pass, user.hashed_password):
         raise HTTPException(
@@ -191,7 +170,7 @@ def get_current_user_profile(current_user: models.User = Depends(get_current_use
 # ---------------------------------------------------------
 # Admin Dashboard Analytics (Data-backed real DB queries)
 # ---------------------------------------------------------
-@app.get("/api/admin/stats", response_model=schemas.AdminDashboardStats, tags=["Admin"])
+@app.get("/api/admin/stats", response_model=schemas.AdminDashboardStats, tags=["Admin"], dependencies=[Depends(require_role(["ADMIN"]))])
 def get_admin_dashboard_stats(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
@@ -430,7 +409,7 @@ def list_audit_logs(
 # ---------------------------------------------------------
 # Healthcare Professionals (HCPs)
 # ---------------------------------------------------------
-@app.get("/api/hcps", response_model=schemas.PaginatedResponse[schemas.HCPOut], tags=["HCP Management"])
+@app.get("/api/hcps", response_model=schemas.PaginatedResponse[schemas.HCPOut], tags=["HCP Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def list_hcps(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -470,18 +449,18 @@ def list_hcps(
         "pages": pages
     }
 
-@app.get("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"])
+@app.get("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def get_hcp(id: int, db: Session = Depends(get_db)):
     hcp = db.query(models.HCP).filter(models.HCP.id == id).first()
     if not hcp:
         raise HTTPException(status_code=404, detail="HCP not found")
     return hcp
 
-@app.post("/api/hcps", response_model=schemas.HCPOut, tags=["HCP Management"])
+@app.post("/api/hcps", response_model=schemas.HCPOut, tags=["HCP Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def create_hcp(
     hcp_in: schemas.HCPCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     existing = db.query(models.HCP).filter(models.HCP.npi_number == hcp_in.npi_number).first()
     if existing:
@@ -504,12 +483,12 @@ def create_hcp(
         )
     return new_hcp
 
-@app.put("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"])
+@app.put("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def update_hcp(
     id: int,
     hcp_in: schemas.HCPUpdate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     hcp = db.query(models.HCP).filter(models.HCP.id == id).first()
     if not hcp:
@@ -536,7 +515,7 @@ def update_hcp(
 # ---------------------------------------------------------
 # Healthcare Organizations (HCOs)
 # ---------------------------------------------------------
-@app.get("/api/hcos", response_model=schemas.PaginatedResponse[schemas.HCOOut], tags=["HCO Management"])
+@app.get("/api/hcos", response_model=schemas.PaginatedResponse[schemas.HCOOut], tags=["HCO Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def list_hcos(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -563,7 +542,7 @@ def list_hcos(
         "pages": pages
     }
 
-@app.post("/api/hcos", response_model=schemas.HCOOut, tags=["HCO Management"])
+@app.post("/api/hcos", response_model=schemas.HCOOut, tags=["HCO Management"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def create_hco(hco_in: schemas.HCOCreate, db: Session = Depends(get_db)):
     new_hco = models.HCO(**hco_in.model_dump())
     db.add(new_hco)
@@ -657,7 +636,7 @@ def create_territory(
 # ---------------------------------------------------------
 # Leads & Pipeline
 # ---------------------------------------------------------
-@app.get("/api/leads", response_model=schemas.PaginatedResponse[schemas.LeadOut], tags=["Leads"])
+@app.get("/api/leads", response_model=schemas.PaginatedResponse[schemas.LeadOut], tags=["Leads"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def list_leads(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -684,7 +663,7 @@ def list_leads(
         "pages": pages
     }
 
-@app.post("/api/leads", response_model=schemas.LeadOut, tags=["Leads"])
+@app.post("/api/leads", response_model=schemas.LeadOut, tags=["Leads"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def create_lead(lead_in: schemas.LeadCreate, db: Session = Depends(get_db)):
     new_lead = models.Lead(**lead_in.model_dump())
     db.add(new_lead)
@@ -692,11 +671,11 @@ def create_lead(lead_in: schemas.LeadCreate, db: Session = Depends(get_db)):
     db.refresh(new_lead)
     return new_lead
 
-@app.post("/api/leads/{id}/convert", response_model=schemas.HCPOut, tags=["Leads"])
+@app.post("/api/leads/{id}/convert", response_model=schemas.HCPOut, tags=["Leads"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def convert_lead_to_hcp(
     id: int,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     lead = db.query(models.Lead).filter(models.Lead.id == id).first()
     if not lead:
@@ -748,18 +727,18 @@ def convert_lead_to_hcp(
 # ---------------------------------------------------------
 # Campaigns
 # ---------------------------------------------------------
-@app.get("/api/campaigns", response_model=List[schemas.CampaignOut], tags=["Campaigns"])
+@app.get("/api/campaigns", response_model=List[schemas.CampaignOut], tags=["Campaigns"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def list_campaigns(status: Optional[str] = None, db: Session = Depends(get_db)):
     q = db.query(models.Campaign)
     if status:
         q = q.filter(models.Campaign.status == status)
     return q.order_by(desc(models.Campaign.id)).all()
 
-@app.post("/api/campaigns", response_model=schemas.CampaignOut, tags=["Campaigns"])
+@app.post("/api/campaigns", response_model=schemas.CampaignOut, tags=["Campaigns"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def create_campaign(
     c_in: schemas.CampaignCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     camp = models.Campaign(**c_in.model_dump())
     if current_user:
@@ -772,7 +751,7 @@ def create_campaign(
 # ---------------------------------------------------------
 # Tasks & Follow-ups
 # ---------------------------------------------------------
-@app.get("/api/tasks", response_model=schemas.PaginatedResponse[schemas.TaskOut], tags=["Tasks"])
+@app.get("/api/tasks", response_model=schemas.PaginatedResponse[schemas.TaskOut], tags=["Tasks"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def list_tasks(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
@@ -800,11 +779,11 @@ def list_tasks(
         "pages": pages
     }
 
-@app.post("/api/tasks", response_model=schemas.TaskOut, tags=["Tasks"])
+@app.post("/api/tasks", response_model=schemas.TaskOut, tags=["Tasks"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def create_task(
     t_in: schemas.TaskCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     t = models.Task(**t_in.model_dump())
     if current_user:
@@ -814,7 +793,7 @@ def create_task(
     db.refresh(t)
     return t
 
-@app.patch("/api/tasks/{id}/status", response_model=schemas.TaskOut, tags=["Tasks"])
+@app.patch("/api/tasks/{id}/status", response_model=schemas.TaskOut, tags=["Tasks"], dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def update_task_status(
     id: int,
     status_val: str = Query(..., pattern="^(Pending|In_Progress|Completed|Cancelled)$"),
@@ -862,11 +841,11 @@ def generate_export_file(report_type: str, file_path: str):
     finally:
         db.close()
 
-@app.post("/api/reports/export", tags=["Reports"])
+@app.post("/api/reports/export", tags=["Reports"], dependencies=[Depends(require_role(["ADMIN", "COMPLIANCE_OFFICER"]))])
 def request_export(
     report_type: str = Query("interactions", pattern="^(interactions|hcps|products)$"),
     background_tasks: BackgroundTasks = BackgroundTasks(),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     filename = f"export_{report_type}_{int(datetime.now().timestamp())}_{uuid.uuid4().hex[:6]}.csv"
     file_path = str(settings.EXPORTS_DIR / filename)
@@ -878,8 +857,10 @@ def request_export(
         "download_url": f"/api/reports/download/{filename}"
     }
 
-@app.get("/api/reports/download/{filename}", tags=["Reports"])
+@app.get("/api/reports/download/{filename}", tags=["Reports"], dependencies=[Depends(require_role(["ADMIN", "COMPLIANCE_OFFICER"]))])
 def download_export(filename: str):
+    if Path(filename).name != filename:
+        raise HTTPException(status_code=400, detail="Invalid export filename")
     file_path = settings.EXPORTS_DIR / filename
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Export file not ready or does not exist")
@@ -896,14 +877,15 @@ class AssistantRequest(BaseModel):
     interaction: dict
     history: list
 
-@app.post("/save")
+@app.post("/api/interactions", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+@app.post("/save", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def save_interaction(
     interaction: schemas.InteractionCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: Optional[models.User] = Depends(get_current_user)
 ):
     data = interaction.model_dump()
-    if current_user and not data.get("user_id"):
+    if current_user:
         data["user_id"] = current_user.id
 
     record = models.Interaction(**data)
@@ -916,15 +898,19 @@ def save_interaction(
         "id": record.id
     }
 
-@app.get("/interactions")
+@app.get("/api/interactions", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+@app.get("/interactions", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def get_interactions(
     search: Optional[str] = None,
     product: Optional[str] = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.Interaction)
+    if current_user.role == "SALES_REP":
+        query = query.filter(models.Interaction.user_id == current_user.id)
     if search:
         s = f"%{search}%"
         query = query.filter(
@@ -939,37 +925,46 @@ def get_interactions(
 
     return query.order_by(desc(models.Interaction.id)).offset((page - 1) * page_size).limit(page_size).all()
 
-@app.get("/interaction/{id}")
-def get_interaction(id: int, db: Session = Depends(get_db)):
+@app.get("/api/interactions/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+@app.get("/interaction/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+def get_interaction(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     interaction = db.query(models.Interaction).filter(models.Interaction.id == id).first()
     if not interaction:
         raise HTTPException(status_code=404, detail="Not Found")
+    if current_user.role == "SALES_REP" and interaction.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Interaction belongs to another user")
     return interaction
 
-@app.put("/interaction/{id}")
-def update_interaction(id: int, interaction: schemas.InteractionCreate, db: Session = Depends(get_db)):
+@app.put("/api/interactions/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+@app.put("/interaction/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+def update_interaction(id: int, interaction: schemas.InteractionCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     record = db.query(models.Interaction).filter(models.Interaction.id == id).first()
     if not record:
         raise HTTPException(status_code=404, detail="Not Found")
 
-    for key, value in interaction.model_dump(exclude_unset=True).items():
+    if current_user.role == "SALES_REP" and record.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Interaction belongs to another user")
+    for key, value in interaction.model_dump(exclude_unset=True, exclude={"user_id"}).items():
         setattr(record, key, value)
 
     db.commit()
     db.refresh(record)
     return {"message": "Updated Successfully"}
 
-@app.delete("/interaction/{id}")
-def delete_interaction(id: int, db: Session = Depends(get_db)):
+@app.delete("/api/interactions/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+@app.delete("/interaction/{id}", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
+def delete_interaction(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     record = db.query(models.Interaction).filter(models.Interaction.id == id).first()
     if not record:
         raise HTTPException(status_code=404, detail="Not Found")
 
+    if current_user.role == "SALES_REP" and record.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Interaction belongs to another user")
     db.delete(record)
     db.commit()
     return {"message": "Deleted Successfully"}
 
-@app.post("/generate")
+@app.post("/generate", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def generate(data: Prompt):
     try:
         # Run LangGraph pipeline
@@ -981,7 +976,7 @@ def generate(data: Prompt):
         logger.warning("LangGraph generation encountered error: %s. Using fallback.", e)
         return fallback_extract(data.prompt)
 
-@app.post("/assistant")
+@app.post("/assistant", dependencies=[Depends(require_role(["ADMIN", "SALES_REP", "MEDICAL_DIRECTOR", "COMPLIANCE_OFFICER"]))])
 def assistant(data: AssistantRequest):
     try:
         result = pharma_ai_assistant({
@@ -2167,6 +2162,8 @@ def create_payment_order(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
+    if not settings.DEMO_MODE:
+        raise HTTPException(status_code=501, detail="Payment gateway is not integrated")
     import uuid
     import random
     
@@ -2192,9 +2189,9 @@ def create_payment_order(
         sgst_inr=gst_val,
         total_amount_inr=req.amount_inr,
         currency="INR",
-        status="PENDING",
-        qr_code_upi_string=upi_str,
-        payment_methods_available=["UPI (GPay / PhonePe / Paytm / BHIM)", "RuPay / Visa / Mastercard", "Net Banking", "Cash on Delivery"],
+        status="SIMULATED",
+        qr_code_upi_string="",
+        payment_methods_available=["Simulation only - no money is collected"],
         created_at=datetime.now(timezone.utc)
     )
 
@@ -2204,45 +2201,14 @@ def verify_payment(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
-    import uuid
-    import random
-    
-    txn_id = req.transaction_reference or f"TXN-INR-{uuid.uuid4().hex[:12].upper()}"
-    inv_no = f"INV-2026-{random.randint(10000, 99999)}"
-    
-    # If appointment payment, confirm appointment
-    if req.order_type == "CONSULTATION":
-        appt = db.query(models.Appointment).filter(models.Appointment.id == req.reference_id).first()
-        if appt and appt.status == "Requested":
-            appt.status = "Confirmed"
-            db.commit()
-    elif req.order_type == "PHARMACY_ORDER":
-        order = db.query(models.PharmacyOrder).filter(models.PharmacyOrder.id == req.reference_id).first()
-        if order and order.status == "Pending Verification":
-            order.status = "Preparing"
-            db.commit()
-            
-    # Audit trail
-    try:
-        audit_entry = models.AuditLog(
-            user_id=current_user.id,
-            actor_email=current_user.email,
-            action="PAYMENT_VERIFIED",
-            entity_type=req.order_type,
-            entity_id=str(req.reference_id),
-            details=f"Payment verified for {req.order_type} #{req.reference_id}: ₹{req.amount_inr} via {req.payment_method} (Txn: {txn_id})"
-        )
-        db.add(audit_entry)
-        db.commit()
-    except Exception:
-        pass
-        
+    if not settings.DEMO_MODE:
+        raise HTTPException(status_code=501, detail="Payment gateway is not integrated")
     return schemas.PaymentVerifyResponse(
-        success=True,
-        status="CONFIRMED",
-        invoice_number=inv_no,
-        transaction_id=txn_id,
-        receipt_message=f"Payment of ₹{req.amount_inr:.2f} successfully confirmed via {req.payment_method}. Tax invoice #{inv_no} issued.",
+        success=False,
+        status="SIMULATED",
+        invoice_number="DEMO-NOT-AN-INVOICE",
+        transaction_id="DEMO-NOT-A-TRANSACTION",
+        receipt_message="Simulation only. No payment was verified and no order status was changed.",
         verified_at=datetime.now(timezone.utc)
     )
 

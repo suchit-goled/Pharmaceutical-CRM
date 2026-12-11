@@ -44,19 +44,19 @@ export default function Header({ title, subtitle, onMenuClick }: HeaderProps) {
           {/* SSL Lock Security Badge */}
           <div
             className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium cursor-default"
-            title="Active 256-Bit SSL/TLS Encryption with CDSCO Data Integrity"
+            title="Educational portfolio application"
           >
             <Lock size={13} className="text-emerald-600" />
-            <span className="font-mono text-[11px]">HTTPS SSL</span>
+            <span className="font-mono text-[11px]">Portfolio Demo</span>
           </div>
 
           {/* Compliance & System Badge */}
           <div
             className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-medium cursor-default"
-            title="Compliant with Indian CDSCO Guidelines and DPDPA 2023 Regulations"
+            title="Synthetic data; no regulatory certification is claimed"
           >
             <ShieldCheck size={15} className="text-emerald-600" />
-            <span className="font-medium text-[11px]">CDSCO &amp; DPDPA</span>
+            <span className="font-medium text-[11px]">Synthetic Data</span>
           </div>
 
           {/* Universal Search Bar */}

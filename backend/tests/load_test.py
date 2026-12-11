@@ -19,7 +19,7 @@ def run_single_request(user_token: str, request_id: int) -> Dict[str, Any]:
     endpoint = ""
     headers = {
         "Authorization": f"Bearer {user_token}",
-        "X-Bypass-Rate-Limit": "true"
+        # Configure RATE_LIMIT_PER_MINUTE explicitly in an isolated load-test environment.
     }
     try:
         mod = request_id % 10

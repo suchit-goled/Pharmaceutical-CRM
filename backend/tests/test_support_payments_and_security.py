@@ -48,7 +48,7 @@ def test_payment_order_and_verification_flow():
     order_data = create_res.json()
     assert "payment_id" in order_data
     assert order_data["total_amount_inr"] == 500.0
-    assert order_data["status"] == "PENDING"
+    assert order_data["status"] == "SIMULATED"
     assert "qr_code_upi_string" in order_data
 
     # 2. Verify payment
@@ -62,8 +62,9 @@ def test_payment_order_and_verification_flow():
     verify_res = client.post("/api/payments/verify", json=verify_payload, headers=headers)
     assert verify_res.status_code == 200
     verify_data = verify_res.json()
-    assert verify_data["status"] == "CONFIRMED"
-    assert verify_data["invoice_number"].startswith("INV-")
+    assert verify_data["status"] == "SIMULATED"
+    assert verify_data["success"] is False
+    assert verify_data["invoice_number"] == "DEMO-NOT-AN-INVOICE"
     assert verify_data["receipt_message"] is not None
 
 def test_email_verification_dispatch():

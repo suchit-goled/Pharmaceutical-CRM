@@ -131,7 +131,7 @@ export default function App() {
                 }
               />
               <Route
-                path="/interactions"
+                path="/visit-history"
                 element={
                   <ProtectedRoute>
                     <InteractionHistory />
