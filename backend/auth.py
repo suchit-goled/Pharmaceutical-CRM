@@ -101,7 +101,7 @@ def get_current_user(
         return user
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
-    except jwt.InvalidTokenError:
+    except (jwt.InvalidTokenError, ValueError, TypeError):
         raise HTTPException(status_code=401, detail="Invalid authentication token")
 
 def require_role(allowed_roles: List[str]):

@@ -31,7 +31,7 @@ export default function InteractionHistory() {
   const loadData = async () => {
     setLoading(true);
     try {
-      let url = `/interactions?page=1&page_size=50`;
+      let url = `/api/interactions?page=1&page_size=50`;
       if (search) url += `&search=${encodeURIComponent(search)}`;
       if (productFilter) url += `&product=${encodeURIComponent(productFilter)}`;
       const res = await api.get(url);
@@ -55,7 +55,7 @@ export default function InteractionHistory() {
   const deleteInteraction = async (id: number) => {
     if (!window.confirm("Are you sure you want to delete this detailing call report?")) return;
     try {
-      await api.delete(`/interaction/${id}`);
+      await api.delete(`/api/interactions/${id}`);
       showToast("Interaction deleted successfully", "success");
       loadData();
     } catch (err) {

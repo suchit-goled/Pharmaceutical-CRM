@@ -34,7 +34,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         # Exempt health probes and load tests from rate limits
-        if request.url.path in ("/healthz", "/readyz", "/") or request.headers.get("X-Bypass-Rate-Limit") == "true":
+        if request.url.path in ("/healthz", "/readyz", "/"):
             return await call_next(request)
 
         client_ip = request.client.host if request.client else "unknown"

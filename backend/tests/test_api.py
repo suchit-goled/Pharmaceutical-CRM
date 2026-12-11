@@ -7,6 +7,13 @@ from auth import hash_password
 
 client = TestClient(app)
 
+@pytest.fixture(scope="module", autouse=True)
+def staff_session():
+    response = client.post("/api/auth/login", json={"email": "admin@medintelcrm.com", "password": "AdminPassword123!"})
+    assert response.status_code == 200
+    client.headers["Authorization"] = "Bearer " + response.json()["access_token"]
+
+
 def test_health_endpoints():
     res = client.get("/healthz")
     assert res.status_code == 200

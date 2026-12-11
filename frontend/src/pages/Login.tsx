@@ -80,7 +80,7 @@ export default function Login() {
         {/* Security / Compliance Badge */}
         <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-[11px] font-medium">
           <ShieldCheck size={14} className="text-emerald-600" />
-          <span>CDSCO &amp; DPDPA 2023 Compliant • 256-bit SSL</span>
+          <span>Educational demonstration • Synthetic data only</span>
         </div>
       </div>
 
@@ -170,9 +170,9 @@ export default function Login() {
             <div className="flex items-center justify-between mb-2.5">
               <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                 <Zap size={13} className="text-amber-500" />
-                Quick 1-Click Role Logins
+                Synthetic demo role logins
               </p>
-              <span className="text-[10px] text-slate-400 font-medium">Instant Sign-In</span>
+              <span className="text-[10px] text-slate-400 font-medium">Requires DEMO_MODE</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* Patient */}

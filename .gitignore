@@ -38,3 +38,5 @@ backend/exports/*.json
 
 .vercel
 .env*
+
+!.env.example

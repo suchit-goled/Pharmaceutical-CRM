@@ -16,7 +16,7 @@ export default function ComplianceReport({
   const c = interaction.compliance;
 
   const completion =
-    c?.ready
+    !c ? 0 : c?.ready
       ? 100
       : Math.max(
           0,
@@ -28,7 +28,7 @@ export default function ComplianceReport({
       <div className="flex items-center gap-3 mb-5">
         <ShieldCheck className="text-green-600" />
         <h2 className="text-xl font-bold">
-          🛡 Compliance Report
+          🛡 Record Completeness
         </h2>
       </div>
 
@@ -48,7 +48,7 @@ export default function ComplianceReport({
         <div className="rounded-xl bg-slate-50 p-3">
           <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle size={18} />
-            Risk
+            Review flag (not a compliance assessment)
           </div>
 
           <p className="mt-2">
@@ -74,7 +74,7 @@ export default function ComplianceReport({
             </div>
           ) : (
             <p className="text-green-600">
-              No missing fields
+              {c ? "No missing fields" : "Not evaluated"}
             </p>
           )}
         </div>

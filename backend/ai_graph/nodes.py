@@ -198,6 +198,7 @@ def format_response(state):
             "intelligence": state.get("intelligence", {}),
             "compliance": state.get("compliance", {}),
             "assistant": state.get("assistant", {}),
+            "ai_meta": interaction.get("ai_meta", {"mode": "provider", "disclaimer": AI_DISCLAIMER}),
             "disclaimer": AI_DISCLAIMER
         }
     }

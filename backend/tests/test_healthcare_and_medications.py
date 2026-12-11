@@ -37,7 +37,9 @@ def test_nearby_healthcare_facilities():
     pharm_data = res_pharm.json()
     assert all(p["type"] == "Pharmacy" for p in pharm_data)
 
-def test_healthcare_geocoding():
+def test_healthcare_geocoding(monkeypatch):
+    from unittest.mock import AsyncMock
+    monkeypatch.setattr("app.geocode_query", AsyncMock(return_value={"lat": 40.76, "lng": -73.95, "display_name": "Synthetic test location"}))
     token = get_admin_token()
     headers = {"Authorization": f"Bearer {token}"}
 

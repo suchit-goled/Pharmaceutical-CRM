@@ -20,14 +20,14 @@ export default function VisitIntelligence({ interaction }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <Activity className="text-purple-600" />
         <h2 className="text-xl font-bold">
-          📈 Visit Intelligence
+          📈 Illustrative Visit Scores
         </h2>
       </div>
 
       <div className="space-y-5">
         <Item
           icon={<TrendingUp size={18} />}
-          label="Prescription Probability"
+          label="Prescription score (not a calibrated probability)"
           value={`${i?.prescriptionProbability || 0}%`}
         />
 

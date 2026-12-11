@@ -1,322 +1,75 @@
-# 💊 AI Pharmaceutical CRM
+# MedIntel Pharmaceutical CRM
 
-An AI-powered Pharmaceutical Customer Relationship Management (CRM) system built using **React**, **FastAPI**, **LangGraph**, and **Groq LLM** to automate Medical Representative (MR) interactions with healthcare professionals.
+React/TypeScript and FastAPI application for representative visit logging, reviewable AI drafts and synthetic healthcare workflows.
 
----
+[Hosted demo](https://pharmaceutical-crm-omega.vercel.app) · [Two-minute walkthrough](docs/DEMO.md) · [Validation and limitations](docs/VALIDATION.md)
 
-## 🚀 Project Overview
+The hosted demo may run an older revision. These screenshots show local synthetic demo data.
 
-Medical Representatives spend significant time manually recording doctor interactions after each visit.
+| Representative dashboard | Healthcare directory | Visit workflow |
+|---|---|---|
+| ![Dashboard](docs/screenshots/review-dashboard.png) | ![Directory](docs/screenshots/review-directory.png) | ![Visit workflow](docs/screenshots/review-interaction.png) |
 
-This project uses **Large Language Models (LLMs)** and **LangGraph** to automatically:
+## Implemented
 
-- Extract structured CRM data
-- Analyze doctor interactions
-- Generate AI recommendations
-- Predict business insights
-- Validate CRM completeness
-- Assist MRs using a conversational AI assistant
+- React, TypeScript, Redux Toolkit and Tailwind frontend.
+- FastAPI, SQLAlchemy and PostgreSQL/SQLite persistence.
+- JWT authentication and role-specific patient, doctor, pharmacist, representative and admin workflows.
+- Role-gated CRM directories, leads, tasks, interaction history and exports.
+- Sequential LangGraph pipeline: extraction → analysis → suggestions → visit intelligence → completeness check → response.
+- Optional Groq provider integration; deterministic fallback when the provider is unavailable.
+- Synthetic appointment, medication, pharmacy and report workflows.
 
----
+## What is simulated
 
-## ✨ Features
+Demo people, records, products and dashboard totals are fixtures. Generated scores are heuristic/provider output, not calibrated probabilities, clinical validation or legal compliance certification. A completeness check is not a regulatory review.
 
-### 🤖 AI Interaction Extraction
-- Convert natural language into structured CRM records
-- Auto-fill doctor information
-- Detect products, hospitals, samples, follow-ups, notes, and outcomes
+Payment endpoints are **simulation only** when `DEMO_MODE=true`; they never confirm payment, change an order or appointment, or provide a payable UPI QR. With demo mode disabled they return 501 until a real gateway is integrated.
 
-### 📊 Interaction Analysis
-- AI-generated interaction summary
-- Sentiment Analysis
-- Confidence Score
-- Topic Extraction
+There is no persistent LangGraph checkpointer, autonomous scheduling, proven 100k concurrency, or measured productivity improvement. Serverless temporary SQLite storage is disposable, not a durable production database.
 
-### 💡 AI Suggestions
-- Next Action Recommendation
-- Follow-up Planning
-- Priority Detection
-- Recommended Promotional Material
-- Engagement Score
+## Setup
 
-### 📈 Visit Intelligence
-- Prescription Probability
-- Visit Success Score
-- Competitor Risk
-- Doctor Category
-- Business Opportunity Prediction
-
-### ✅ Compliance Check
-- CRM Completion Validation
-- Missing Field Detection
-- Risk Assessment
-
-### 💬 Pharma AI Assistant
-Interactive AI Assistant capable of:
-
-- Rewriting summaries
-- Explaining sentiment
-- Generating follow-up emails
-- Creating next visit plans
-- Identifying missing CRM fields
-- Editing CRM data using natural language
-
----
-
-# 🏗 Tech Stack
-
-## Frontend
-
-- React
-- TypeScript
-- Redux Toolkit
-- Tailwind CSS
-- Axios
-- Lucide React
-- Vite
-
----
-
-## Backend
-
-- FastAPI
-- LangGraph
-- Groq API
-- Python
-- Pydantic
-
----
-
-## AI
-
-- Groq LLM
-- Prompt Engineering
-- Structured JSON Extraction
-- LangGraph State Management
-
----
-
-# 🧠 LangGraph Workflow
-
-The project is implemented using a LangGraph workflow consisting of multiple AI nodes.
-
-```
-User Input
-      │
-      ▼
-Extraction Node
-      │
-      ▼
-Analysis Node
-      │
-      ▼
-Suggestions Node
-      │
-      ▼
-Visit Intelligence Node
-      │
-      ▼
-Compliance Node
-      │
-      ▼
-Frontend Dashboard
-```
-
----
-
-# 🔄 LangGraph Nodes
-
-## 1️⃣ Extraction Node
-
-Converts doctor's conversation into structured CRM data.
-
-Output includes:
-
-- Doctor Name
-- Hospital
-- Specialization
-- Product
-- Visit Date
-- Follow-up Date
-- Samples
-- Notes
-
----
-
-## 2️⃣ Analysis Node
-
-Analyzes the interaction.
-
-Generates:
-
-- Summary
-- Sentiment
-- Confidence Score
-- Topics
-
----
-
-## 3️⃣ Suggestions Node
-
-Provides AI recommendations.
-
-Generates:
-
-- Next Action
-- Follow-up
-- Priority
-- Engagement Score
-- Recommended Material
-
----
-
-## 4️⃣ Visit Intelligence Node
-
-Predicts business insights.
-
-Generates:
-
-- Prescription Probability
-- Visit Success Score
-- Competitor Risk
-- Doctor Category
-- Business Opportunity
-
----
-
-## 5️⃣ Compliance Node
-
-Validates CRM completeness.
-
-Checks:
-
-- Missing Fields
-- Ready for Submission
-- Compliance Risk
-
----
-
-# 💻 Folder Structure
-
-```
-Pharmaceutical-CRM
-│
-├── backend
-│   ├── ai_graph
-│   ├── services
-│   ├── app.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   └── requirements.txt
-│
-├── frontend
-│   ├── src
-│   ├── public
-│   ├── package.json
-│   └── vite.config.ts
-│
-└── README.md
-```
-
----
-
-# ⚙ Installation
-
-## Clone Repository
+Requirements: Python 3.12, Node.js 22+ and npm. Python dependencies tested in CI are captured in `requirements-ci.txt`.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Pharmaceutical-CRM.git
+git clone https://github.com/suchit-goled/Pharmaceutical-CRM.git
+cd Pharmaceutical-CRM
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+pip install -r requirements-ci.txt
+cp .env.example .env
 ```
 
----
-
-## Backend
+Set `DATABASE_URL` and `JWT_SECRET_KEY` in `.env`. Generate the secret using `python -c "import secrets; print(secrets.token_hex(32))"`. Set `DEMO_MODE=true` only for a disposable synthetic demo; this seeds demo accounts on an empty database. Production startup rejects missing or weak JWT secrets. Optional `GROQ_API_KEY` enables provider generation.
 
 ```bash
+# Terminal 1
 cd backend
-
-pip install -r requirements.txt
-
 python -m uvicorn app:app --reload
-```
-
-Backend runs at
-
-```
-http://127.0.0.1:8000
-```
-
----
-
-## Frontend
-
-```bash
+# Terminal 2, from repository root
 cd frontend
-
-npm install
-
+npm ci
 npm run dev
 ```
 
-Frontend runs at
+Open `http://localhost:5173`. The Vite proxy sends API requests to `http://127.0.0.1:8000`. The shared Axios client attaches authentication to legacy interaction endpoints as well.
 
+## Tests and evidence
+
+```bash
+# From repository root, with the Python environment active
+python -m pytest -q
+npm run build --prefix frontend
 ```
-http://localhost:5173
-```
 
----
+Tests create an isolated SQLite database with explicit synthetic fixtures, do not require an AI key, and include anonymous/wrong-role denial and fallback extraction examples. Geocoding uses a mocked response in its unit test. [Validation notes](docs/VALIDATION.md) explain the scope; no clinical accuracy percentage is claimed.
 
-# 📸 Application Features
+## My contribution
 
-- AI CRM Auto Fill
-- AI Dashboard
-- AI Suggestions
-- Visit Intelligence
-- Compliance Dashboard
-- Pharma AI Chat Assistant
-- Interactive CRM Form
+Built role interfaces, FastAPI endpoints, data models, interaction forms and the LangGraph node integration. The AI output remains a draft for human review.
 
----
+## Planned
 
-# 🎯 Learning Outcomes
-
-Through this project I learned:
-
-- LangGraph Workflow Design
-- Prompt Engineering
-- State-based AI Applications
-- FastAPI Backend Development
-- React + Redux State Management
-- LLM Integration using Groq
-- AI-assisted CRM Automation
-- Pharmaceutical Sales Workflow
-
----
-
-# 🔮 Future Improvements
-
-- Voice-based interaction logging
-- OCR for doctor's handwritten notes
-- Multi-language support
-- PDF report generation
-- Email automation
-- Calendar integration
-- Cloud deployment
-- Authentication & Role-based Access
-
----
-
-# 👨‍💻 Author
-
-**Suchit Goled**
-
-Electronics & Communication Engineering Student
-
-Passionate about AI, Full Stack Development, Embedded Systems, and Intelligent Healthcare Applications.
-
----
-
-# 📄 License
-
-This project is developed for educational and demonstration purposes.
+Real payment integration, durable deployment storage, evaluation against a larger annotated dataset, persistent graph state and measured end-to-end performance.
