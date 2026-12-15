@@ -778,13 +778,19 @@ class DoctorPatientConsultationAIRequest(BaseModel):
     history: Optional[List[dict]] = []
 
 class DoctorPatientConsultationAIResponse(BaseModel):
+    # Core fields (supporting both frontend naming and backend naming)
     language: str
+    detected_language: Optional[str] = None
     doctor_reply_vernacular: str
+    vernacular_reply: Optional[str] = None
     doctor_reply_english: str
+    english_reply: Optional[str] = None
     clinical_summary_english: str
     extracted_symptoms: List[str]
     suggested_investigations: List[str]
+    recommended_diagnostic_tests: Optional[List[str]] = None
     prescribing_cautions: List[str]
+    consultation_protocol: Optional[str] = "CDSCO / NMC Telemedicine Guidelines (2020)"
 
 
 # ---------------------------------------------------------

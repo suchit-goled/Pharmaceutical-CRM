@@ -12,12 +12,14 @@ import {
   FileText,
   TrendingUp,
   RotateCcw,
-  Upload
+  Upload,
+  Download
 } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { exportPrescriptionsListPDF } from "../utils/pdfExport";
 
 interface Prescription {
   id: number;
@@ -642,11 +644,27 @@ export default function MyMedication() {
       {/* TAB 2: ACTIVE PRESCRIPTIONS */}
       {activeTab === "prescriptions" && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="font-bold text-sm text-slate-800">
-              Assigned Medication Regimens ({prescriptions.length})
-            </h3>
-            <span className="text-xs text-slate-500">Authorized medical records</span>
+          <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-sm text-slate-800">
+                Assigned Medication Regimens ({prescriptions.length})
+              </h3>
+              <span className="text-xs text-slate-500">Authorized medical records &amp; clinical schedule</span>
+            </div>
+            {prescriptions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  exportPrescriptionsListPDF(prescriptions, user?.full_name);
+                  showToast("Exported active prescriptions monograph to PDF.", "success");
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition"
+                title="Export official doctor prescription sheet to PDF"
+              >
+                <Download size={14} />
+                <span>Export Prescriptions PDF</span>
+              </button>
+            )}
           </div>
 
           <div className="divide-y divide-slate-100">

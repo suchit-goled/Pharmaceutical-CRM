@@ -19,6 +19,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
         return response
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -33,8 +34,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.requests_map = defaultdict(list)
 
     async def dispatch(self, request: Request, call_next):
-        # Exempt health probes and load tests from rate limits
-        if request.url.path in ("/healthz", "/readyz", "/") or request.headers.get("X-Bypass-Rate-Limit") == "true":
+        # Exempt only real health probes from rate limits — no bypass header accepted
+        if request.url.path in ("/healthz", "/readyz", "/"):
             return await call_next(request)
 
         client_ip = request.client.host if request.client else "unknown"

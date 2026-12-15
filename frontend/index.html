@@ -4,9 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#0F766E" />
     <meta name="description" content="MedIntel Pharma CRM — AI-Assisted Clinical Detailing, Regimen Management, and Indian Healthcare Platform compliant with CDSCO & DPDPA 2023." />
-    <title>MedIntel Pharma CRM — AI Healthcare & Detailing Platform</title>
+    <title>MedIntel Pharma CRM — Clinical Enterprise Platform</title>
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('medintel-theme');
+          var dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Google Analytics (GA4) Integration Script -->
     <script>
@@ -33,7 +42,7 @@
       })();
     </script>
   </head>
-  <body class="bg-slate-100 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+  <body class="bg-background text-foreground antialiased selection:bg-primary selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

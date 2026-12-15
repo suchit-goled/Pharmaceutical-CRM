@@ -18,11 +18,12 @@ def get_fallback_db_path() -> str:
 
 def create_db_engine():
     db_url = settings.DATABASE_URL
-    is_vercel = os.getenv("VERCEL") == "1" or os.getenv("NOW_REGION") is not None
-    
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+
     # In cloud environments where localhost PostgreSQL is unreachable, use SQLite fallback
-    if is_vercel and ("localhost" in db_url or "127.0.0.1" in db_url):
-        logger.info("Vercel cloud environment detected without remote PostgreSQL. Using SQLite cloud storage.")
+    if settings.IS_CLOUD and ("localhost" in db_url or "127.0.0.1" in db_url):
+        logger.info("Cloud environment detected without remote PostgreSQL. Using SQLite cloud storage.")
         db_url = get_fallback_db_path()
         
     if db_url.startswith("sqlite"):

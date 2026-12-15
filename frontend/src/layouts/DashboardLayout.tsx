@@ -1,35 +1,63 @@
-import { useState, type ReactNode } from "react";
+import React, { useState } from "react";
 import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
-import WhatsAppButton from "../components/common/WhatsAppButton";
 
-interface Props {
-  children: ReactNode;
+const SIDEBAR_STORAGE_KEY = "medintel-sidebar-collapsed";
+
+interface DashboardLayoutProps {
+  children: React.ReactNode;
   title?: string;
   subtitle?: string;
 }
 
-export default function DashboardLayout({ children, title, subtitle }: Props) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+export default function DashboardLayout({ children, title, subtitle }: DashboardLayoutProps) {
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const toggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className="h-screen bg-slate-100 flex overflow-hidden font-sans antialiased text-slate-800 selection:bg-indigo-500 selection:text-white">
-      {/* Mobile-aware Sidebar */}
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+    <div className="min-h-screen flex bg-background text-foreground">
+      <Sidebar
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+      <div className="flex-1 flex flex-col min-w-0">
         <Header
-          title={title}
-          subtitle={subtitle}
-          onMenuClick={() => setSidebarOpen(true)}
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapse}
+          onOpenMobile={() => setMobileOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 lg:p-8 overscroll-contain">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+          {title && (
+            <div className="mb-6">
+              <h1 className="text-[28px] font-semibold text-foreground tracking-tight leading-tight">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="mt-1 text-sm text-foreground-secondary">{subtitle}</p>
+              )}
+            </div>
+          )}
           {children}
         </main>
-
-        {/* Global WhatsApp Quick Assistance Floating Widget */}
-        <WhatsAppButton />
       </div>
     </div>
   );

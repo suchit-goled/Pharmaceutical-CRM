@@ -2,7 +2,7 @@
 name = "pharma-care"
 version = "2.0.0"
 description = "PharmaCare - Enterprise AI Pharmaceutical CRM, Field Detailing & Healthcare Platform"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn>=0.30.0",
@@ -19,7 +19,8 @@ dependencies = [
     "langchain>=0.2.0",
     "langchain-groq>=0.1.0",
     "requests>=2.32.0",
-    "starlette>=0.38.0"
+    "starlette>=0.38.0",
+    "fpdf2>=2.8.2"
 ]
 
 [tool.vercel]

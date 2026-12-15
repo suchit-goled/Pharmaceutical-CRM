@@ -21,7 +21,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showToast = (message: string, type: ToastType = "info", duration = 4000) => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, type, message, duration }]);
+    setToasts((prev) => {
+      if (prev.some((t) => t.message === message)) return prev;
+      return [...prev, { id, type, message, duration }];
+    });
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));

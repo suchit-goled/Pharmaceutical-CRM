@@ -1,274 +1,226 @@
-import { useState } from "react";
+import React from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
   Building2,
-  ClipboardPlus,
-  History,
   Pill,
+  Calendar,
+  FileText,
+  Sparkles,
+  History,
   Target,
   CheckSquare,
   Megaphone,
-  FileSpreadsheet,
-  ShieldAlert,
-  UserCheck,
-  BrainCircuit,
-  LogOut,
+  ShoppingBag,
+  Package,
   MapPin,
-  CalendarCheck,
-  Calendar,
-  PackageCheck,
-  FileText,
-  Boxes,
-  Menu,
-  X
+  BarChart3,
+  UserCog,
+  ShieldCheck,
+  LogOut,
+  X,
+  Activity,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
-interface SidebarProps {
-  isOpen?: boolean;
-  onClose?: () => void;
+interface NavItem {
+  label: string;
+  to: string;
+  icon: React.ComponentType<{ className?: string }>;
+  roles?: string[];
 }
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
-  const { user, logout, isAdmin, isDoctor, isPatient, isPharmacist } = useAuth();
-  const [internalOpen, setInternalOpen] = useState(false);
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
 
-  const isControlled = isOpen !== undefined;
-  const isDrawerOpen = isControlled ? isOpen : internalOpen;
-  const handleClose = () => {
-    if (isControlled && onClose) {
-      onClose();
-    } else {
-      setInternalOpen(false);
-    }
-  };
-  const handleOpen = () => {
-    if (!isControlled) {
-      setInternalOpen(true);
-    }
-  };
+const NAV_GROUPS: NavGroup[] = [
+  {
+    title: "Workspace",
+    items: [
+      { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
+      { label: "Medication Reminders", to: "/medications", icon: Pill, roles: ["PATIENT", "DOCTOR", "MEDICAL_DIRECTOR", "ADMIN"] },
+      { label: "Appointments", to: "/appointments", icon: Calendar, roles: ["PATIENT", "DOCTOR", "MEDICAL_DIRECTOR", "ADMIN"] },
+      { label: "Medical Reports", to: "/medical-reports", icon: FileText, roles: ["PATIENT", "DOCTOR", "MEDICAL_DIRECTOR", "ADMIN"] },
+      { label: "Medicines", to: "/products", icon: Activity },
+    ],
+  },
+  {
+    title: "Clinical & CRM",
+    items: [
+      { label: "HCP Directory", to: "/hcps", icon: Users, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP"] },
+      { label: "HCO Directory", to: "/hcos", icon: Building2, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP", "PHARMACIST"] },
+      { label: "Log Visit (AI)", to: "/log-interaction", icon: Sparkles, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP"] },
+      { label: "Interactions", to: "/interactions", icon: History, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP"] },
+      { label: "Lead Pipeline", to: "/leads", icon: Target, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "Tasks", to: "/tasks", icon: CheckSquare, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP", "DOCTOR"] },
+      { label: "Campaigns", to: "/campaigns", icon: Megaphone, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+    ],
+  },
+  {
+    title: "Pharmacy & Services",
+    items: [
+      { label: "Pharmacy Orders", to: "/pharmacy-orders", icon: ShoppingBag, roles: ["PATIENT", "PHARMACIST", "ADMIN", "MEDICAL_DIRECTOR"] },
+      { label: "Retail Inventory", to: "/pharmacy-inventory", icon: Package, roles: ["PHARMACIST", "ADMIN"] },
+      { label: "Nearby Healthcare", to: "/nearby-healthcare", icon: MapPin },
+    ],
+  },
+  {
+    title: "Management",
+    items: [
+      { label: "Reports & Analytics", to: "/reports", icon: BarChart3, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "User Management", to: "/users", icon: UserCog, roles: ["ADMIN"] },
+      { label: "Audit Logs", to: "/audit-logs", icon: ShieldCheck, roles: ["ADMIN", "COMPLIANCE_OFFICER"] },
+    ],
+  },
+];
 
-  // Determine navigation items by role
-  let navItems: { to: string; icon: any; label: string }[] = [];
-  let navSectionTitle = "Healthcare & Pharma";
+interface SidebarProps {
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
 
-  if (isPatient) {
-    navSectionTitle = "Patient Care Portal";
-    navItems = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "My Health Dashboard" },
-      { to: "/log-interaction", icon: BrainCircuit, label: "Scientific Detailing & AI Report" },
-      { to: "/medications", icon: CalendarCheck, label: "My Medications" },
-      { to: "/nearby-healthcare", icon: MapPin, label: "Nearby Healthcare Map" },
-      { to: "/appointments", icon: Calendar, label: "Book Appointments" },
-      { to: "/pharmacy-orders", icon: PackageCheck, label: "Pharmacy Orders" },
-      { to: "/medical-reports", icon: FileText, label: "Medical Reports" },
-    ];
-  } else if (isDoctor) {
-    navSectionTitle = "Doctor Clinical Portal";
-    navItems = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Clinical Dashboard" },
-      { to: "/appointments", icon: Calendar, label: "Patient Appointments" },
-      { to: "/medications", icon: CalendarCheck, label: "Prescriptions & Regimens" },
-      { to: "/medical-reports", icon: FileText, label: "Patient Reports Review" },
-      { to: "/nearby-healthcare", icon: MapPin, label: "Healthcare Facilities" },
-      { to: "/hcps", icon: Users, label: "Peer HCP Directory" },
-      { to: "/products", icon: Pill, label: "Drug Formulary" },
-      { to: "/log-interaction", icon: ClipboardPlus, label: "Scientific Detailing (AI)" },
-    ];
-  } else if (isPharmacist) {
-    navSectionTitle = "Pharmacy Dispensing Portal";
-    navItems = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Pharmacy Dashboard" },
-      { to: "/pharmacy-orders", icon: PackageCheck, label: "Prescription Queue" },
-      { to: "/pharmacy-inventory", icon: Boxes, label: "Medicine Stock" },
-      { to: "/nearby-healthcare", icon: MapPin, label: "Healthcare Network" },
-      { to: "/products", icon: Pill, label: "Products Catalogue" },
-    ];
-  } else if (isAdmin) {
-    navSectionTitle = "Enterprise Administration";
-    navItems = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Executive Dashboard" },
-      { to: "/nearby-healthcare", icon: MapPin, label: "Nearby Healthcare" },
-      { to: "/medications", icon: CalendarCheck, label: "Medication Oversight" },
-      { to: "/appointments", icon: Calendar, label: "All Appointments" },
-      { to: "/pharmacy-orders", icon: PackageCheck, label: "All Pharmacy Orders" },
-      { to: "/medical-reports", icon: FileText, label: "Medical Reports" },
-      { to: "/pharmacy-inventory", icon: Boxes, label: "Pharmacy Inventory" },
-      { to: "/log-interaction", icon: ClipboardPlus, label: "Log Visit (AI)" },
-      { to: "/interactions", icon: History, label: "Call History" },
-      { to: "/hcps", icon: Users, label: "HCP Directory" },
-      { to: "/hcos", icon: Building2, label: "Organizations" },
-      { to: "/products", icon: Pill, label: "Products" },
-      { to: "/leads", icon: Target, label: "Lead Pipeline" },
-      { to: "/tasks", icon: CheckSquare, label: "Tasks & Alerts" },
-      { to: "/campaigns", icon: Megaphone, label: "Campaigns" },
-      { to: "/reports", icon: FileSpreadsheet, label: "Reports & Export" },
-    ];
-  } else {
-    // Commercial Sales Rep
-    navSectionTitle = "Commercial Field CRM";
-    navItems = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Rep Dashboard" },
-      { to: "/nearby-healthcare", icon: MapPin, label: "Nearby Healthcare" },
-      { to: "/medications", icon: CalendarCheck, label: "My Medications" },
-      { to: "/log-interaction", icon: ClipboardPlus, label: "Log Visit (AI)" },
-      { to: "/interactions", icon: History, label: "Call History" },
-      { to: "/hcps", icon: Users, label: "HCP Directory" },
-      { to: "/hcos", icon: Building2, label: "Organizations" },
-      { to: "/products", icon: Pill, label: "Products" },
-      { to: "/leads", icon: Target, label: "Lead Pipeline" },
-      { to: "/tasks", icon: CheckSquare, label: "Tasks & Alerts" },
-      { to: "/campaigns", icon: Megaphone, label: "Campaigns" },
-      { to: "/reports", icon: FileSpreadsheet, label: "Reports & Export" },
-    ];
-  }
+export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) {
+  const { user, logout } = useAuth();
+  const role = user?.role || "PATIENT";
 
-  const adminNav = [
-    { to: "/admin/users", icon: UserCheck, label: "User Management" },
-    { to: "/admin/audit-logs", icon: ShieldAlert, label: "Security Audit" },
-  ];
+  const visibleGroups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((g) => g.items.length > 0);
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white">
-      {/* Brand Header */}
-      <div className="h-20 flex items-center justify-between px-6 border-b border-slate-200">
-        <div className="flex items-center">
-          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-100">
-            <BrainCircuit size={24} />
+    <div className="flex flex-col h-full bg-surface border-r border-border select-none">
+      {/* Brand */}
+      <div className={`h-14 flex items-center border-b border-border px-3.5 shrink-0 ${collapsed ? "justify-center" : "justify-between"}`}>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-white dark:text-[#0B1413] font-semibold text-sm shrink-0">
+            M
           </div>
-          <div className="ml-3">
-            <h1 className="font-bold text-lg text-slate-900 tracking-tight">MedIntel CRM</h1>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <p className="text-xs text-slate-500 font-medium">Enterprise AI 2.0</p>
+          {!collapsed && (
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate leading-tight">
+                MedIntel
+              </p>
+              <p className="text-[11px] text-foreground-secondary truncate leading-tight">
+                Clinical Enterprise
+              </p>
             </div>
-          </div>
+          )}
         </div>
-        {/* Mobile close button */}
-        <button
-          onClick={handleClose}
-          className="md:hidden p-2 text-slate-400 hover:text-slate-700 rounded-lg"
-          title="Close Navigation Menu"
-        >
-          <X size={20} />
-        </button>
+        {mobileOpen && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation"
+            className="lg:hidden p-1.5 rounded-sm text-foreground-secondary hover:text-foreground hover:bg-muted"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-        <div className="px-3 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-          {navSectionTitle}
-        </div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={handleClose}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                  isActive
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`
-              }
-            >
-              <Icon size={18} />
-              {item.label}
-            </NavLink>
-          );
-        })}
-
-        {isAdmin && (
-          <>
-            <div className="pt-4 px-3 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Administration
-            </div>
-            {adminNav.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={handleClose}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                      isActive
-                        ? "bg-indigo-600 text-white shadow-sm"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </>
-        )}
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto py-3 px-2.5 space-y-5" aria-label="Main navigation">
+        {visibleGroups.map((group) => (
+          <div key={group.title}>
+            {!collapsed && (
+              <p className="px-2.5 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-foreground-secondary">
+                {group.title}
+              </p>
+            )}
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      onClick={onCloseMobile}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) =>
+                        `flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors duration-150 ${
+                          collapsed ? "justify-center" : ""
+                        } ${
+                          isActive
+                            ? "bg-primary-soft text-primary"
+                            : "text-foreground-secondary hover:text-foreground hover:bg-muted"
+                        }`
+                      }
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      {/* User Info & Logout Footer */}
-      <div className="p-4 border-t border-slate-200 bg-slate-50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">
-              {user?.full_name ? user.full_name[0] : "U"}
-            </div>
-            <div className="truncate">
-              <p className="text-xs font-semibold text-slate-800 truncate">
-                {user?.full_name || "Enterprise User"}
+      {/* User Footer */}
+      <div className="p-2.5 border-t border-border shrink-0">
+        {!collapsed ? (
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md bg-muted/60">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-foreground truncate">
+                {user?.full_name || "Clinical User"}
               </p>
-              <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium bg-slate-200 text-slate-700 rounded uppercase">
-                {user?.role || "USER"}
-              </span>
+              <p className="text-[11px] font-mono text-foreground-secondary truncate">
+                {role}
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="p-1.5 rounded-sm text-foreground-secondary hover:text-error hover:bg-surface transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
+        ) : (
           <button
+            type="button"
             onClick={logout}
-            title="Log out"
-            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+            title="Sign out"
+            aria-label="Sign out"
+            className="w-full flex items-center justify-center p-2 rounded-md text-foreground-secondary hover:text-error hover:bg-muted transition-colors"
           >
-            <LogOut size={18} />
+            <LogOut className="w-4 h-4" />
           </button>
-        </div>
+        )}
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Mobile Hamburger Floating Button fallback if not controlled */}
-      {!isControlled && (
-        <button
-          onClick={handleOpen}
-          className="md:hidden fixed top-5 left-4 z-40 p-2.5 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 transition"
-          title="Open Navigation Menu"
-        >
-          <Menu size={20} />
-        </button>
-      )}
-
-      {/* Desktop Static Sidebar */}
-      <aside className="hidden md:flex w-72 border-r border-slate-200 flex-col h-screen shrink-0">
+      {/* Desktop Sidebar */}
+      <aside
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ${
+          collapsed ? "w-16" : "w-60"
+        }`}
+      >
         {sidebarContent}
       </aside>
 
-      {/* Mobile Off-Canvas Drawer */}
-      {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop */}
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-            onClick={handleClose}
+            className="fixed inset-0 bg-black/50"
+            onClick={onCloseMobile}
+            aria-hidden="true"
           />
-          {/* Drawer Body */}
-          <div className="relative w-72 max-w-[80vw] h-full shadow-2xl z-10 flex flex-col">
+          <aside className="relative w-64 max-w-[80vw] h-full z-10">
             {sidebarContent}
-          </div>
+          </aside>
         </div>
       )}
     </>

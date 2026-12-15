@@ -18,8 +18,10 @@ import {
   Languages,
   ShieldCheck,
   Send,
-  CreditCard
+  CreditCard,
+  Download
 } from "lucide-react";
+import { exportConsultationDetailingPDF } from "../utils/pdfExport";
 
 interface Appointment {
   id: number;
@@ -220,7 +222,18 @@ export default function Appointments() {
         doctor_name: "Dr. Gregory House, MBBS, MD",
         medical_council_reg_no: "KMC-45892"
       });
-      setAiResult(res.data);
+      const data = res.data;
+      const normalized: AIConsultationResponse = {
+        vernacular_reply: data.vernacular_reply || data.doctor_reply_vernacular || "No vernacular response generated.",
+        english_reply: data.english_reply || data.doctor_reply_english || "No English translation generated.",
+        clinical_summary_english: data.clinical_summary_english || "",
+        extracted_symptoms: data.extracted_symptoms || [],
+        recommended_diagnostic_tests: data.recommended_diagnostic_tests || data.suggested_investigations || [],
+        prescribing_cautions: data.prescribing_cautions || [],
+        detected_language: data.detected_language || data.language || aiLang,
+        consultation_protocol: data.consultation_protocol || "CDSCO / NMC Telemedicine Guidelines 2020"
+      };
+      setAiResult(normalized);
       showToast("Bilingual clinical assessment generated", "success");
     } catch (err: any) {
       showToast(err.response?.data?.detail || "Failed to process consultation AI", "error");
@@ -231,14 +244,40 @@ export default function Appointments() {
 
   const copyAIToClinicalNotes = () => {
     if (!aiResult) return;
+    const tests = (aiResult.recommended_diagnostic_tests || []).join(", ");
+    const cautions = (aiResult.prescribing_cautions || []).join(", ");
     setConsultForm({
-      diagnosis: aiResult.extracted_symptoms.length > 0
+      diagnosis: (aiResult.extracted_symptoms || []).length > 0
         ? `Evaluation for: ${aiResult.extracted_symptoms.join(", ")}`
         : "Clinical Evaluation",
-      clinical_notes: `${aiResult.clinical_summary_english}\n\nRecommended Tests: ${aiResult.recommended_diagnostic_tests.join(", ")}\nCautions: ${aiResult.prescribing_cautions.join(", ")}`
+      clinical_notes: `${aiResult.clinical_summary_english || ""}\n\nRecommended Tests: ${tests}\nCautions: ${cautions}`
     });
     setShowAIModal(false);
     showToast("AI Clinical Summary copied to notes", "info");
+  };
+
+  const handleExportAIPDF = () => {
+    if (!aiResult) return;
+    exportConsultationDetailingPDF({
+      doctor: "Dr. Gregory House, MBBS, MD",
+      hospital: "MedIntel Clinical Telemedicine Hub",
+      specialization: "General Physician / Internal Medicine",
+      product: "Clinical Assessment Monograph",
+      notes: `Language: ${aiResult.detected_language}\nPatient Statement: ${aiMessage}\n\nVernacular Doctor Dialogue:\n${aiResult.vernacular_reply}\n\nEnglish Translation:\n${aiResult.english_reply}`,
+      summary: aiResult.clinical_summary_english,
+      outcomes: `Identified Symptoms: ${(aiResult.extracted_symptoms || []).join(", ")}\nRecommended Workup: ${(aiResult.recommended_diagnostic_tests || []).join(", ")}`,
+      followUp: "7 Days / Post-Investigation Review",
+      attendees: `${aiPatientName || "Patient"} & Dr. Gregory House`,
+      visitDate: new Date().toISOString().split("T")[0],
+      visitTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      interactionType: `Bilingual Teleconsultation (${aiResult.detected_language})`,
+      samples: 0,
+      materials: `Cautions: ${(aiResult.prescribing_cautions || []).join("; ")}`,
+      confidence: 96,
+      sentiment: "Positive",
+      compliance: { ready: true }
+    }, aiPatientName);
+    showToast("Downloaded bilingual consultation PDF report.", "success");
   };
 
   return (
@@ -937,7 +976,20 @@ export default function Appointments() {
               </div>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-slate-200">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+              <div>
+                {aiResult && (
+                  <button
+                    type="button"
+                    onClick={handleExportAIPDF}
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                    title="Export bilingual assessment as official clinical PDF"
+                  >
+                    <Download size={14} />
+                    <span>Export Assessment (PDF)</span>
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setShowAIModal(false)}

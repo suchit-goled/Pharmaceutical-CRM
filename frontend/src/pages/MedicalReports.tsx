@@ -3,6 +3,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import api from "../services/api";
+import { exportMedicalReportPDF } from "../utils/pdfExport";
 import {
   FileText,
   Upload,
@@ -11,7 +12,8 @@ import {
   Clock,
   Stethoscope,
   Activity,
-  Microscope
+  Microscope,
+  Download
 } from "lucide-react";
 
 interface MedicalReport {
@@ -35,11 +37,20 @@ interface MedicalReport {
 }
 
 export default function MedicalReports() {
-  const { isDoctor } = useAuth();
+  const { user, isDoctor } = useAuth();
   const { showToast } = useToast();
 
   const [reports, setReports] = useState<MedicalReport[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const handleExportAllPDF = () => {
+    if (reports.length === 0) {
+      showToast("No medical reports available to export.", "warning");
+      return;
+    }
+    reports.forEach((rep) => exportMedicalReportPDF(rep, user?.full_name));
+    showToast(`Exported ${reports.length} medical report(s) to PDF.`, "success");
+  };
 
   // Upload Modal (Patient)
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -168,15 +179,28 @@ export default function MedicalReports() {
                   : "Keep your medical records centralized and share diagnostic reports securely with your doctor"}
               </p>
             </div>
-            {!isDoctor && (
-              <button
-                onClick={() => setShowUploadModal(true)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md transition"
-              >
-                <Upload size={18} />
-                Upload Diagnostic Report
-              </button>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {reports.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleExportAllPDF}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl border border-slate-300 shadow-sm transition"
+                  title="Export all diagnostic reports as individual PDFs"
+                >
+                  <Download size={16} className="text-slate-600" />
+                  Export All (PDF)
+                </button>
+              )}
+              {!isDoctor && (
+                <button
+                  onClick={() => setShowUploadModal(true)}
+                  className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md transition"
+                >
+                  <Upload size={18} />
+                  Upload Diagnostic Report
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Reports List */}
@@ -295,6 +319,19 @@ export default function MedicalReports() {
 
                     {/* Actions */}
                     <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          exportMedicalReportPDF(rep, user?.full_name);
+                          showToast("Downloaded diagnostic report PDF.", "success");
+                        }}
+                        className="flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold border border-emerald-200 transition"
+                        title="Download official PDF report"
+                      >
+                        <Download size={14} />
+                        Export PDF
+                      </button>
+
                       {isDoctor ? (
                         <button
                           onClick={() => {
@@ -303,12 +340,12 @@ export default function MedicalReports() {
                               clinical_observations: rep.clinical_observations || ""
                             });
                           }}
-                          className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                          className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
                         >
-                          {isReviewed ? "Edit Clinical Observations" : "Review & Record Observations"}
+                          {isReviewed ? "Edit Observations" : "Review & Record"}
                         </button>
                       ) : (
-                        <div className="w-full text-center text-xs text-slate-500 py-1.5 bg-slate-50 rounded-xl">
+                        <div className="flex-1 text-center text-xs text-slate-500 py-2 bg-slate-50 rounded-xl font-medium">
                           {isReviewed ? "Reviewed by Doctor" : "Under Physician Review"}
                         </div>
                       )}

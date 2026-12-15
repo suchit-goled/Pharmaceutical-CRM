@@ -1,6 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
-from backend.app import app
+try:
+    from app import app
+except ImportError:
+    from backend.app import app
 
 client = TestClient(app)
 

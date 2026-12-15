@@ -9,11 +9,13 @@ import {
   CheckCircle2,
   ExternalLink,
   Sparkles,
+  Download,
   X
 } from "lucide-react";
 import api from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
+import { exportConsultationDetailingPDF } from "../../utils/pdfExport";
 
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { updateField } from "./interactionSlice";
@@ -197,11 +199,23 @@ export default function InteractionForm() {
               </Link>
               <button
                 type="button"
+                onClick={() => {
+                  exportConsultationDetailingPDF(interaction, user?.full_name);
+                  showToast("Exported consultation report to PDF.", "success");
+                }}
+                className="flex-1 sm:flex-none px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5"
+                title="Download official PDF report"
+              >
+                <Download size={14} />
+                <span>Export PDF</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowPrintModal(true)}
                 className="flex-1 sm:flex-none px-3.5 py-2 bg-white hover:bg-slate-50 border border-emerald-300 text-emerald-800 text-xs font-semibold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5"
               >
                 <Printer size={14} />
-                <span>Print Report</span>
+                <span>Print</span>
               </button>
             </div>
           </div>
@@ -447,15 +461,28 @@ export default function InteractionForm() {
           )}
         </button>
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          {/* Secondary Action: Print / Export Consultation Report */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Action: Export Official PDF */}
+          <button
+            type="button"
+            onClick={() => {
+              exportConsultationDetailingPDF(interaction, user?.full_name);
+              showToast("Exported consultation report to PDF.", "success");
+            }}
+            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 font-semibold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2"
+          >
+            <Download size={16} />
+            <span>📄 Export Official PDF</span>
+          </button>
+
+          {/* Secondary Action: Print Consultation Report */}
           <button
             type="button"
             onClick={() => setShowPrintModal(true)}
-            className="flex-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 py-3 text-indigo-700 font-semibold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2"
+            className="rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 py-3 text-indigo-700 font-semibold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2"
           >
             <Printer size={16} />
-            <span>🖨️ Print / Export Consultation Report</span>
+            <span>🖨️ Print Preview</span>
           </button>
 
           {/* Tertiary Action: Save Interaction to CRM */}
@@ -463,12 +490,12 @@ export default function InteractionForm() {
             type="button"
             disabled={savingInteraction}
             onClick={saveInteraction}
-            className="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 py-3 text-slate-700 font-semibold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2 disabled:opacity-60"
+            className="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 py-3 text-slate-700 font-semibold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {savingInteraction ? (
               <span>Saving...</span>
             ) : (
-              <span>Save Interaction Record Only</span>
+              <span>Save CRM Record Only</span>
             )}
           </button>
         </div>
@@ -567,6 +594,17 @@ export default function InteractionForm() {
                 className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
               >
                 Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  exportConsultationDetailingPDF(interaction, user?.full_name);
+                  showToast("Exported consultation report to PDF.", "success");
+                }}
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5"
+              >
+                <Download size={15} />
+                <span>Export PDF</span>
               </button>
               <button
                 type="button"

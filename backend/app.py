@@ -19,7 +19,7 @@ from fastapi import (
     FastAPI, Depends, HTTPException, status, Query, BackgroundTasks, Request
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, or_, text
 from pydantic import BaseModel
@@ -51,7 +51,10 @@ logger = logging.getLogger("pharma_crm")
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="Enterprise AI Pharmaceutical CRM API with RBAC, High Concurrency & Audit Logging"
+    description="Enterprise AI Pharmaceutical CRM API with RBAC, High Concurrency & Audit Logging",
+    docs_url=None if settings.ENVIRONMENT == "production" else "/docs",
+    redoc_url=None if settings.ENVIRONMENT == "production" else "/redoc",
+    openapi_url=None if settings.ENVIRONMENT == "production" else "/openapi.json",
 )
 
 # Apply Middleware
@@ -61,9 +64,10 @@ app.add_middleware(RateLimitMiddleware, max_requests=settings.RATE_LIMIT_PER_MIN
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origin_regex=settings.ALLOWED_ORIGIN_REGEX,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With", "Accept"],
 )
 
 @app.on_event("startup")
@@ -194,7 +198,7 @@ def get_current_user_profile(current_user: models.User = Depends(get_current_use
 @app.get("/api/admin/stats", response_model=schemas.AdminDashboardStats, tags=["Admin"])
 def get_admin_dashboard_stats(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user)
+    current_user: models.User = Depends(require_role(["ADMIN"]))
 ):
     total_users = db.query(func.count(models.User.id)).scalar() or 0
     active_reps = db.query(func.count(models.User.id)).filter(
@@ -438,7 +442,8 @@ def list_hcps(
     specialty: Optional[str] = None,
     territory_id: Optional[int] = None,
     prescribing_tier: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.HCP)
     if search:
@@ -471,7 +476,7 @@ def list_hcps(
     }
 
 @app.get("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"])
-def get_hcp(id: int, db: Session = Depends(get_db)):
+def get_hcp(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     hcp = db.query(models.HCP).filter(models.HCP.id == id).first()
     if not hcp:
         raise HTTPException(status_code=404, detail="HCP not found")
@@ -481,7 +486,7 @@ def get_hcp(id: int, db: Session = Depends(get_db)):
 def create_hcp(
     hcp_in: schemas.HCPCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(require_role(["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]))
 ):
     existing = db.query(models.HCP).filter(models.HCP.npi_number == hcp_in.npi_number).first()
     if existing:
@@ -492,16 +497,15 @@ def create_hcp(
     db.commit()
     db.refresh(new_hcp)
 
-    if current_user:
-        log_audit_event(
-            db,
-            actor_email=current_user.email,
-            action="HCP_CREATE",
-            entity_type="HCP",
-            entity_id=str(new_hcp.id),
-            details=f"Created HCP {new_hcp.first_name} {new_hcp.last_name} (NPI: {new_hcp.npi_number})",
-            user_id=current_user.id
-        )
+    log_audit_event(
+        db,
+        actor_email=current_user.email,
+        action="HCP_CREATE",
+        entity_type="HCP",
+        entity_id=str(new_hcp.id),
+        details=f"Created HCP {new_hcp.first_name} {new_hcp.last_name} (NPI: {new_hcp.npi_number})",
+        user_id=current_user.id
+    )
     return new_hcp
 
 @app.put("/api/hcps/{id}", response_model=schemas.HCPOut, tags=["HCP Management"])
@@ -509,7 +513,7 @@ def update_hcp(
     id: int,
     hcp_in: schemas.HCPUpdate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(require_role(["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]))
 ):
     hcp = db.query(models.HCP).filter(models.HCP.id == id).first()
     if not hcp:
@@ -542,7 +546,8 @@ def list_hcos(
     page_size: int = Query(20, ge=1, le=100),
     search: Optional[str] = None,
     type: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.HCO)
     if search:
@@ -564,7 +569,7 @@ def list_hcos(
     }
 
 @app.post("/api/hcos", response_model=schemas.HCOOut, tags=["HCO Management"])
-def create_hco(hco_in: schemas.HCOCreate, db: Session = Depends(get_db)):
+def create_hco(hco_in: schemas.HCOCreate, db: Session = Depends(get_db), current_user: models.User = Depends(require_role(["ADMIN", "MEDICAL_DIRECTOR"]))):
     new_hco = models.HCO(**hco_in.model_dump())
     db.add(new_hco)
     db.commit()
@@ -580,7 +585,8 @@ def list_products(
     page_size: int = Query(20, ge=1, le=100),
     search: Optional[str] = None,
     category: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.Product).filter(models.Product.is_active == True)
     if search:
@@ -608,7 +614,7 @@ def list_products(
     }
 
 @app.get("/api/products/{id}", response_model=schemas.ProductOut, tags=["Product Catalogue"])
-def get_product(id: int, db: Session = Depends(get_db)):
+def get_product(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     prod = db.query(models.Product).filter(models.Product.id == id).first()
     if not prod:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -639,7 +645,7 @@ def create_product(
 # Territories
 # ---------------------------------------------------------
 @app.get("/api/territories", response_model=List[schemas.TerritoryOut], tags=["Territory Management"])
-def list_territories(db: Session = Depends(get_db)):
+def list_territories(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     return db.query(models.Territory).order_by(models.Territory.name).all()
 
 @app.post("/api/territories", response_model=schemas.TerritoryOut, tags=["Territory Management"])
@@ -663,7 +669,8 @@ def list_leads(
     page_size: int = Query(20, ge=1, le=100),
     stage: Optional[str] = None,
     search: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.Lead)
     if stage:
@@ -685,7 +692,7 @@ def list_leads(
     }
 
 @app.post("/api/leads", response_model=schemas.LeadOut, tags=["Leads"])
-def create_lead(lead_in: schemas.LeadCreate, db: Session = Depends(get_db)):
+def create_lead(lead_in: schemas.LeadCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     new_lead = models.Lead(**lead_in.model_dump())
     db.add(new_lead)
     db.commit()
@@ -696,7 +703,7 @@ def create_lead(lead_in: schemas.LeadCreate, db: Session = Depends(get_db)):
 def convert_lead_to_hcp(
     id: int,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(get_current_user)
 ):
     lead = db.query(models.Lead).filter(models.Lead.id == id).first()
     if not lead:
@@ -749,7 +756,7 @@ def convert_lead_to_hcp(
 # Campaigns
 # ---------------------------------------------------------
 @app.get("/api/campaigns", response_model=List[schemas.CampaignOut], tags=["Campaigns"])
-def list_campaigns(status: Optional[str] = None, db: Session = Depends(get_db)):
+def list_campaigns(status: Optional[str] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     q = db.query(models.Campaign)
     if status:
         q = q.filter(models.Campaign.status == status)
@@ -759,11 +766,10 @@ def list_campaigns(status: Optional[str] = None, db: Session = Depends(get_db)):
 def create_campaign(
     c_in: schemas.CampaignCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(require_role(["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]))
 ):
     camp = models.Campaign(**c_in.model_dump())
-    if current_user:
-        camp.created_by_id = current_user.id
+    camp.created_by_id = current_user.id
     db.add(camp)
     db.commit()
     db.refresh(camp)
@@ -779,7 +785,8 @@ def list_tasks(
     status: Optional[str] = None,
     priority: Optional[str] = None,
     assigned_to_id: Optional[int] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     query = db.query(models.Task)
     if status:
@@ -804,11 +811,10 @@ def list_tasks(
 def create_task(
     t_in: schemas.TaskCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(get_current_user)
 ):
     t = models.Task(**t_in.model_dump())
-    if current_user:
-        t.created_by_id = current_user.id
+    t.created_by_id = current_user.id
     db.add(t)
     db.commit()
     db.refresh(t)
@@ -818,7 +824,8 @@ def create_task(
 def update_task_status(
     id: int,
     status_val: str = Query(..., pattern="^(Pending|In_Progress|Completed|Cancelled)$"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
 ):
     t = db.query(models.Task).filter(models.Task.id == id).first()
     if not t:
@@ -833,29 +840,43 @@ def update_task_status(
 # ---------------------------------------------------------
 # Asynchronous Reports & Exports
 # ---------------------------------------------------------
-def generate_export_file(report_type: str, file_path: str):
+def generate_export_file(report_type: str, file_path: str, export_format: str = "pdf"):
     """
-    Background worker that executes large CSV report exports asynchronously.
+    Background worker that executes large PDF/CSV report exports asynchronously.
     """
     db = SessionLocal()
     try:
-        with open(file_path, "w", newline="", encoding="utf-8") as csvfile:
-            writer = csv.writer(csvfile)
+        if export_format == "pdf" or file_path.endswith(".pdf"):
+            from services.pdf_service import generate_crm_export_pdf
             if report_type == "interactions":
-                writer.writerow(["ID", "Doctor", "Hospital", "Specialization", "Product", "VisitDate", "Samples", "Sentiment", "Summary"])
                 rows = db.query(models.Interaction).all()
-                for r in rows:
-                    writer.writerow([r.id, r.doctor, r.hospital, r.specialization, r.product, r.visitDate, r.samples, r.sentiment, r.summary])
             elif report_type == "hcps":
-                writer.writerow(["ID", "First Name", "Last Name", "NPI", "Specialty", "Prescribing Tier", "Phone", "Email"])
                 rows = db.query(models.HCP).all()
-                for r in rows:
-                    writer.writerow([r.id, r.first_name, r.last_name, r.npi_number, r.specialty, r.prescribing_tier, r.phone, r.email])
             elif report_type == "products":
-                writer.writerow(["ID", "Brand Name", "Generic Name", "NDC", "Category", "Dosage Form", "Strength", "Regulatory Status"])
                 rows = db.query(models.Product).all()
-                for r in rows:
-                    writer.writerow([r.id, r.brand_name, r.generic_name, r.ndc_code, r.category, r.dosage_form, r.strength, r.regulatory_status])
+            else:
+                rows = db.query(models.Interaction).all()
+            pdf_bytes = generate_crm_export_pdf(report_type, rows)
+            with open(file_path, "wb") as f:
+                f.write(pdf_bytes)
+        else:
+            with open(file_path, "w", newline="", encoding="utf-8") as csvfile:
+                writer = csv.writer(csvfile)
+                if report_type == "interactions":
+                    writer.writerow(["ID", "Doctor", "Hospital", "Specialization", "Product", "VisitDate", "Samples", "Sentiment", "Summary"])
+                    rows = db.query(models.Interaction).all()
+                    for r in rows:
+                        writer.writerow([r.id, r.doctor, r.hospital, r.specialization, r.product, r.visitDate, r.samples, r.sentiment, r.summary])
+                elif report_type == "hcps":
+                    writer.writerow(["ID", "First Name", "Last Name", "NPI", "Specialty", "Prescribing Tier", "Phone", "Email"])
+                    rows = db.query(models.HCP).all()
+                    for r in rows:
+                        writer.writerow([r.id, r.first_name, r.last_name, r.npi_number, r.specialty, r.prescribing_tier, r.phone, r.email])
+                elif report_type == "products":
+                    writer.writerow(["ID", "Brand Name", "Generic Name", "NDC", "Category", "Dosage Form", "Strength", "Regulatory Status"])
+                    rows = db.query(models.Product).all()
+                    for r in rows:
+                        writer.writerow([r.id, r.brand_name, r.generic_name, r.ndc_code, r.category, r.dosage_form, r.strength, r.regulatory_status])
         logger.info("Export file generated successfully: %s", file_path)
     except Exception as e:
         logger.error("Failed to generate export file: %s", e)
@@ -865,25 +886,31 @@ def generate_export_file(report_type: str, file_path: str):
 @app.post("/api/reports/export", tags=["Reports"])
 def request_export(
     report_type: str = Query("interactions", pattern="^(interactions|hcps|products)$"),
+    format: str = Query("csv", pattern="^(csv|pdf)$"),
     background_tasks: BackgroundTasks = BackgroundTasks(),
-    current_user: Optional[models.User] = Depends(get_current_user_optional)
+    current_user: models.User = Depends(get_current_user)
 ):
-    filename = f"export_{report_type}_{int(datetime.now().timestamp())}_{uuid.uuid4().hex[:6]}.csv"
+    ext = "pdf" if format == "pdf" else "csv"
+    filename = f"export_{report_type}_{int(datetime.now().timestamp())}_{uuid.uuid4().hex[:6]}.{ext}"
     file_path = str(settings.EXPORTS_DIR / filename)
-    background_tasks.add_task(generate_export_file, report_type, file_path)
+    background_tasks.add_task(generate_export_file, report_type, file_path, format)
     return {
         "status": "PROCESSING",
-        "message": f"Export job for {report_type} started in background.",
+        "message": f"Export job for {report_type} ({format.upper()}) started in background.",
         "filename": filename,
         "download_url": f"/api/reports/download/{filename}"
     }
 
 @app.get("/api/reports/download/{filename}", tags=["Reports"])
-def download_export(filename: str):
+def download_export(filename: str, current_user: models.User = Depends(get_current_user)):
+    # Prevent path traversal attacks
+    if "/" in filename or "\\" in filename or ".." in filename or filename.startswith("."):
+        raise HTTPException(status_code=400, detail="Invalid filename")
     file_path = settings.EXPORTS_DIR / filename
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Export file not ready or does not exist")
-    return FileResponse(path=file_path, filename=filename, media_type="text/csv")
+    media_type = "application/pdf" if filename.endswith(".pdf") else "text/csv"
+    return FileResponse(path=file_path, filename=filename, media_type=media_type)
 
 # ---------------------------------------------------------
 # Backward-Compatible Call Reporting & AI Endpoints
@@ -1955,6 +1982,28 @@ def review_medical_report(
         created_at=rep.created_at
     )
 
+@app.get("/api/medical-reports/{id}/pdf", tags=["Medical Reports"])
+def export_medical_report_pdf(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: Optional[models.User] = Depends(get_current_user_optional)
+):
+    rep = db.query(models.MedicalReport).filter(models.MedicalReport.id == id).first()
+    if not rep:
+        raise HTTPException(status_code=404, detail="Medical report not found")
+
+    pat = db.query(models.User).filter(models.User.id == rep.patient_id).first()
+    pat_name = pat.full_name if pat else "Johnathan Doe"
+
+    from services.pdf_service import generate_medical_report_pdf
+    pdf_bytes = generate_medical_report_pdf(rep, patient_name=pat_name)
+    clean_title = (rep.title or f"Report_{id}").replace(" ", "_").replace("/", "_")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{clean_title}.pdf"'}
+    )
+
 
 # =========================================================
 # Pharmacy Retail Inventory Endpoints
@@ -2271,8 +2320,16 @@ def trigger_backup(
     current_user: models.User = Depends(require_role(["ADMIN"]))
 ):
     import os
-    backup_dir = os.path.abspath(".backups")
-    os.makedirs(backup_dir, exist_ok=True)
+    import tempfile
+    if settings.IS_CLOUD:
+        backup_dir = os.path.join(tempfile.gettempdir(), ".backups")
+    else:
+        backup_dir = os.path.abspath(".backups")
+    try:
+        os.makedirs(backup_dir, exist_ok=True)
+    except Exception:
+        backup_dir = os.path.join(tempfile.gettempdir(), ".backups")
+        os.makedirs(backup_dir, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     backup_file = os.path.join(backup_dir, f"medintel_backup_{stamp}.json")
     

@@ -395,39 +395,75 @@ def generate_indian_doctor_consultation(
     # Try external LLM via Groq if configured
     client = get_groq_client()
     if client:
-        try:
-            sys_prompt = (
-                f"You are a licensed Indian Registered Medical Practitioner (Doctor). "
-                f"The patient is speaking in {lang}. Respond with polite Indian healthcare etiquette. "
-                f"Ask natural clinical questions (duration, prior chemist purchases, drug allergies). "
-                f"Respond in {lang} and generate a clinical English summary. "
-                f"Return JSON with keys: doctor_reply_vernacular, doctor_reply_english, clinical_summary_english."
-            )
-            chat_resp = client.chat.completions.create(
-                model=settings.GROQ_MODEL,
-                messages=[
-                    {"role": "system", "content": sys_prompt},
-                    {"role": "user", "content": patient_message}
-                ],
-                temperature=0.3,
-                max_tokens=500
-            )
-            content = chat_resp.choices[0].message.content or ""
-            parsed = clean_json_output(content)
-            if "doctor_reply_vernacular" in parsed:
-                doctor_reply_vernacular = parsed["doctor_reply_vernacular"]
-                doctor_reply_english = parsed.get("doctor_reply_english", doctor_reply_english)
-                clinical_summary = parsed.get("clinical_summary_english", clinical_summary)
-        except Exception as e:
-            logger.info("Using deterministic Indian consultation fallback: %s", e)
+        models_to_try = [
+            settings.GROQ_MODEL,
+            "qwen/qwen3.8-27b",
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b"
+        ]
+        # Deduplicate while preserving order
+        candidate_models = []
+        for m in models_to_try:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
+
+        sys_prompt = (
+            f"You are a licensed Indian Registered Medical Practitioner (Doctor MBBS, MD) conducting a teleconsultation. "
+            f"The patient statement is provided in {lang}: '{patient_message}'.\n"
+            f"Generate an empathetic, clinically sound consultation assessment adhering to CDSCO and NMC 2020 guidelines.\n"
+            f"Return ONLY a valid JSON object with EXACT keys:\n"
+            f"- doctor_reply_vernacular: Polished, empathetic physician response in the native script of {lang}. Inquire about onset duration, OTC drugs taken from chemist, and drug allergies.\n"
+            f"- doctor_reply_english: English translation of your response.\n"
+            f"- clinical_summary_english: Formal clinical assessment note for EHR record.\n"
+            f"- extracted_symptoms: Array of identified symptoms in clinical English (e.g. ['Pyrexia (Fever)', 'Cephalea (Headache)']).\n"
+            f"- suggested_investigations: Array of 2-3 standard Indian diagnostic lab tests.\n"
+            f"- prescribing_cautions: Array of 2-3 clinical cautions.\n"
+        )
+
+        for model_name in candidate_models:
+            try:
+                chat_resp = client.chat.completions.create(
+                    model=model_name,
+                    messages=[
+                        {"role": "system", "content": "You are an expert bilingual Indian clinical physician AI. Always respond in valid JSON format."},
+                        {"role": "user", "content": sys_prompt}
+                    ],
+                    temperature=0.2,
+                    max_tokens=700,
+                    response_format={"type": "json_object"}
+                )
+                content = chat_resp.choices[0].message.content or ""
+                parsed = clean_json_output(content)
+                if parsed and ("doctor_reply_vernacular" in parsed or "vernacular_reply" in parsed):
+                    doctor_reply_vernacular = parsed.get("doctor_reply_vernacular") or parsed.get("vernacular_reply") or doctor_reply_vernacular
+                    doctor_reply_english = parsed.get("doctor_reply_english") or parsed.get("english_reply") or doctor_reply_english
+                    clinical_summary = parsed.get("clinical_summary_english") or parsed.get("clinical_summary") or clinical_summary
+                    if parsed.get("extracted_symptoms") and isinstance(parsed["extracted_symptoms"], list) and len(parsed["extracted_symptoms"]) > 0:
+                        extracted_symptoms = parsed["extracted_symptoms"]
+                    if parsed.get("suggested_investigations") and isinstance(parsed["suggested_investigations"], list) and len(parsed["suggested_investigations"]) > 0:
+                        suggested_investigations = parsed["suggested_investigations"]
+                    elif parsed.get("recommended_diagnostic_tests") and isinstance(parsed["recommended_diagnostic_tests"], list) and len(parsed["recommended_diagnostic_tests"]) > 0:
+                        suggested_investigations = parsed["recommended_diagnostic_tests"]
+                    if parsed.get("prescribing_cautions") and isinstance(parsed["prescribing_cautions"], list) and len(parsed["prescribing_cautions"]) > 0:
+                        prescribing_cautions = parsed["prescribing_cautions"]
+                    logger.info("Successfully generated AI consultation using model: %s", model_name)
+                    break
+            except Exception as e:
+                logger.info("Model %s consultation generation error: %s", model_name, e)
 
     return {
+        # Both field conventions for 100% frontend and test compatibility
         "language": lang,
+        "detected_language": lang,
         "doctor_reply_vernacular": doctor_reply_vernacular,
+        "vernacular_reply": doctor_reply_vernacular,
         "doctor_reply_english": doctor_reply_english,
+        "english_reply": doctor_reply_english,
         "clinical_summary_english": clinical_summary,
         "extracted_symptoms": extracted_symptoms,
         "suggested_investigations": suggested_investigations,
-        "prescribing_cautions": prescribing_cautions
+        "recommended_diagnostic_tests": suggested_investigations,
+        "prescribing_cautions": prescribing_cautions,
+        "consultation_protocol": "CDSCO / NMC Telemedicine Practice Guidelines (2020) & DPDPA 2023"
     }
 

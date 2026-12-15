@@ -29,8 +29,8 @@ Thumbs.db
 *.log
 
 # Generated Exports
-backend/exports/*.csv
-backend/exports/*.json
+backend/exports/
+*.pdf
 
 # Backups
 .backups/

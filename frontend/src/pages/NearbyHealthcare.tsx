@@ -76,9 +76,14 @@ export default function NearbyHealthcare() {
     };
   }, []);
 
+  const hasRequestedLocation = useRef<boolean>(false);
+
   // Request browser geolocation on mount
   useEffect(() => {
-    requestUserLocation();
+    if (!hasRequestedLocation.current) {
+      hasRequestedLocation.current = true;
+      requestUserLocation();
+    }
   }, []);
 
   const requestUserLocation = () => {

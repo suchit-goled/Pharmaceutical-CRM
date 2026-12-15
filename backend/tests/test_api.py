@@ -158,6 +158,16 @@ def test_lead_lifecycle_and_conversion():
     assert hcp_data["last_name"] == "Jenkins"
     assert hcp_data["specialty"] == "Cardiology"
 
+    # Cleanup test records to prevent test leakage into production/demo database
+    db = SessionLocal()
+    try:
+        db.query(models.Lead).filter(models.Lead.id == lead_id).delete()
+        if "id" in hcp_data:
+            db.query(models.HCP).filter(models.HCP.id == hcp_data["id"]).delete()
+        db.commit()
+    finally:
+        db.close()
+
 def test_ai_fallback_resilience():
     # Post conversation prompt to /generate
     prompt_payload = {
@@ -208,3 +218,21 @@ def test_export_and_download():
     content = dl_res.text
     assert "Doctor" in content
     assert "Product" in content
+
+def test_export_and_download_pdf():
+    # Request async PDF export
+    exp_res = client.post("/api/reports/export?report_type=interactions&format=pdf")
+    assert exp_res.status_code == 200
+    exp_data = exp_res.json()
+    assert exp_data["status"] == "PROCESSING"
+    filename = exp_data["filename"]
+    assert filename.endswith(".pdf")
+
+    import time
+    time.sleep(1)
+
+    dl_res = client.get(f"/api/reports/download/{filename}")
+    assert dl_res.status_code == 200
+    assert "application/pdf" in dl_res.headers.get("content-type", "")
+    assert len(dl_res.content) > 100
+    assert dl_res.content[:4] == b"%PDF"
