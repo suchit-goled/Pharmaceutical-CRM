@@ -65,39 +65,68 @@ SessionLocal = sessionmaker(
 )
 
 _IS_INITIALIZED = False
+_HOSP_SEEDED = False
 
-def ensure_db_initialized():
+
+def ensure_hospital_marketing_seeded(db=None):
+    """Lazily seed the hospital marketing demo dataset once per worker."""
+    global _HOSP_SEEDED
+    if _HOSP_SEEDED:
+        return
+    owns_session = db is None
+    if owns_session:
+        db = SessionLocal()
+    try:
+        from hospital_marketing.seed import seed_hospital_marketing
+        seed_hospital_marketing(db)
+        _HOSP_SEEDED = True
+    except Exception as e:
+        logger.error(f"Error seeding hospital marketing dataset: {e}")
+    finally:
+        if owns_session:
+            db.close()
+
+
+def ensure_db_initialized(include_hospital_marketing: bool = True):
     """Ensure all tables exist, baseline accounts exist, and hospital marketing demo data is seeded."""
-    global _IS_INITIALIZED
+    global _IS_INITIALIZED, _HOSP_SEEDED
+    if _IS_INITIALIZED and (not include_hospital_marketing or _HOSP_SEEDED):
+        return
     try:
         import models
-        Base.metadata.create_all(bind=engine)
-        from hospital_marketing.migrations import run_migrations
-        run_migrations(engine)
+        if not _IS_INITIALIZED:
+            Base.metadata.create_all(bind=engine)
+            from hospital_marketing.migrations import run_migrations
+            run_migrations(engine)
         db = SessionLocal()
         try:
-            user_count = db.query(models.User).count()
-            if user_count == 0:
-                logger.info("No users found. Auto-seeding Indian Healthcare test accounts...")
-                import seed_indian_data
-                seed_indian_data.SessionLocal = SessionLocal
-                seed_indian_data.seed_india()
-                logger.info("Auto-seeding completed.")
-            from hospital_marketing.seed import seed_hospital_marketing
-            seed_hospital_marketing(db)
-            _IS_INITIALIZED = True
+            if not _IS_INITIALIZED:
+                user_count = db.query(models.User).count()
+                if user_count == 0:
+                    logger.info("No users found. Auto-seeding Indian Healthcare test accounts...")
+                    import seed_indian_data
+                    seed_indian_data.SessionLocal = SessionLocal
+                    seed_indian_data.seed_india()
+                    logger.info("Auto-seeding completed.")
+                _IS_INITIALIZED = True
+            if include_hospital_marketing and not _HOSP_SEEDED:
+                from hospital_marketing.seed import seed_hospital_marketing
+                seed_hospital_marketing(db)
+                _HOSP_SEEDED = True
         finally:
             db.close()
     except Exception as e:
         logger.error(f"Error initializing/seeding database: {e}")
+
 
 def get_db():
     """
     FastAPI dependency that yields a scoped database session and guarantees cleanup.
     """
     global _IS_INITIALIZED
-    if not _IS_INITIALIZED and ACTIVE_DATABASE_URL.startswith("sqlite"):
-        ensure_db_initialized()
+    if not _IS_INITIALIZED:
+        from config import settings
+        ensure_db_initialized(include_hospital_marketing=not settings.IS_CLOUD)
     db = SessionLocal()
     try:
         yield db

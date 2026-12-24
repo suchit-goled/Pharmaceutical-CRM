@@ -41,8 +41,6 @@ from middleware import SecurityHeadersMiddleware, RateLimitMiddleware
 from services.ai_service import fallback_extract, fallback_assistant, AI_DISCLAIMER
 from services.healthcare_service import get_nearby_healthcare_facilities, fetch_osm_nearby, geocode_query
 from services.medication_verification import verify_medication_payload
-from ai_graph.graph import graph
-from ai_graph.nodes import pharma_ai_assistant
 from hospital_marketing.router import router as hospital_marketing_router
 
 # Setup logging
@@ -73,6 +71,9 @@ app.add_middleware(
 
 @app.on_event("startup")
 def on_app_startup():
+    from config import settings
+    if settings.IS_CLOUD:
+        return
     from database import ensure_db_initialized
     ensure_db_initialized()
 
@@ -1000,7 +1001,8 @@ def delete_interaction(id: int, db: Session = Depends(get_db)):
 @app.post("/generate")
 def generate(data: Prompt):
     try:
-        # Run LangGraph pipeline
+        # Run LangGraph pipeline (lazy import to keep serverless cold starts fast)
+        from ai_graph.graph import graph
         result = graph.invoke({"prompt": data.prompt})
         resp = result.get("response", {})
         resp["disclaimer"] = AI_DISCLAIMER
@@ -1012,6 +1014,7 @@ def generate(data: Prompt):
 @app.post("/assistant")
 def assistant(data: AssistantRequest):
     try:
+        from ai_graph.nodes import pharma_ai_assistant
         result = pharma_ai_assistant({
             "interaction": data.interaction,
             "assistant_message": data.message,

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, joinedload
 
 import models
 from auth import get_current_user, log_audit_event
-from database import get_db
+from database import ensure_hospital_marketing_seeded, get_db
 from .adapters import PROVIDER_GA4, PROVIDER_META, PROVIDER_WHATSAPP, PROVIDERS, get_adapter
 from .ai_reply import suggest_reply
 from .services import (
@@ -29,7 +29,15 @@ from .services import (
     validate_staff,
 )
 
-router = APIRouter(prefix="/api/hospitals", tags=["Hospital Marketing & Lead Pipeline"])
+def _ensure_seeded(db: Session = Depends(get_db)) -> None:
+    ensure_hospital_marketing_seeded(db)
+
+
+router = APIRouter(
+    prefix="/api/hospitals",
+    tags=["Hospital Marketing & Lead Pipeline"],
+    dependencies=[Depends(_ensure_seeded)],
+)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install && npm --prefix frontend install",
+  "buildCommand": "npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{frontend/**,node_modules/**,backend/.venv/**,backend/tests/**,.backups/**,audit-report/**,reports/**,scripts/**,Pharmaceutical-CRM/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/healthz", "destination": "/api/index" },
+    { "source": "/readyz", "destination": "/api/index" },
+    { "source": "/generate", "destination": "/api/index" },
+    { "source": "/assistant", "destination": "/api/index" },
+    { "source": "/save", "destination": "/api/index" },
+    { "source": "/interaction/(.*)", "destination": "/api/index" },
+    {
+      "source": "/interactions",
+      "has": [{ "type": "query", "key": "page" }],
+      "destination": "/api/index"
+    },
+    { "source": "/docs", "destination": "/api/index" },
+    { "source": "/openapi.json", "destination": "/api/index" },
+    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+  ]
+}

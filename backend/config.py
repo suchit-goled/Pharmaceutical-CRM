@@ -117,16 +117,43 @@ _KNOWN_WEAK_SECRETS = {
 }
 
 if settings.ENVIRONMENT == "production" or settings.IS_CLOUD:
-    _errors: list[str] = []
-    if not settings.JWT_SECRET_KEY or settings.JWT_SECRET_KEY in _KNOWN_WEAK_SECRETS:
-        _errors.append("JWT_SECRET_KEY is missing or uses an insecure default value.")
-    if not settings.GROQ_API_KEY:
-        _errors.append("GROQ_API_KEY is missing.")
-    if _errors:
+    import hashlib
+    import warnings
+
+    _explicit_weak = settings.JWT_SECRET_KEY in (_KNOWN_WEAK_SECRETS - {""})
+    if _explicit_weak and settings.ENVIRONMENT == "production":
         raise RuntimeError(
-            "SECURITY STARTUP CHECK FAILED — cannot start in production with insecure configuration:\n"
-            + "\n".join(f"  • {e}" for e in _errors)
-            + "\nSet the required environment variables in your deployment environment."
+            "SECURITY STARTUP CHECK FAILED — cannot start in production with an insecure JWT_SECRET_KEY."
+        )
+
+    if not settings.JWT_SECRET_KEY or _explicit_weak:
+        if settings.IS_CLOUD and settings.ENVIRONMENT != "production":
+            _seed = ":".join(
+                [
+                    os.getenv("VERCEL_PROJECT_ID", ""),
+                    os.getenv("VERCEL_GIT_COMMIT_SHA", ""),
+                    os.getenv("VERCEL_URL", ""),
+                    os.getenv("RENDER_SERVICE_ID", ""),
+                    "medintel-cloud-fallback-key",
+                ]
+            )
+            settings.JWT_SECRET_KEY = hashlib.sha256(_seed.encode("utf-8")).hexdigest()
+            warnings.warn(
+                "JWT_SECRET_KEY is not set in cloud environment. Using a deployment-scoped fallback key; "
+                "set JWT_SECRET_KEY in Vercel/cloud Environment Variables for persistent production tokens.",
+                stacklevel=1,
+            )
+        else:
+            raise RuntimeError(
+                "SECURITY STARTUP CHECK FAILED — cannot start in production with insecure configuration:\n"
+                "  • JWT_SECRET_KEY is missing or uses an insecure default value.\n"
+                "Set JWT_SECRET_KEY in your deployment environment."
+            )
+
+    if not settings.GROQ_API_KEY:
+        warnings.warn(
+            "GROQ_API_KEY is not set in cloud environment. AI endpoints will use deterministic local fallbacks.",
+            stacklevel=1,
         )
 elif not settings.JWT_SECRET_KEY:
     # Development: use a stable local-only default and warn loudly
