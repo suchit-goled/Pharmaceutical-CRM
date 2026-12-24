@@ -13,6 +13,12 @@
     "seed": "cd backend && python seed_data.py"
   },
   "devDependencies": {
-    "vercel": "^65.16.0"
+    "vercel": "^69.10.0"
+  },
+  "allowScripts": {
+    "esbuild@0.27.0": true
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
