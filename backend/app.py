@@ -43,6 +43,7 @@ from services.healthcare_service import get_nearby_healthcare_facilities, fetch_
 from services.medication_verification import verify_medication_payload
 from ai_graph.graph import graph
 from ai_graph.nodes import pharma_ai_assistant
+from hospital_marketing.router import router as hospital_marketing_router
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -2372,6 +2373,8 @@ def trigger_backup(
         "snapshot": stats
     }
 
+
+app.include_router(hospital_marketing_router)
 
 # Mount frontend distribution if present (for single-deployment environments like Vercel or production hosting)
 if _FRONTEND_DIST.exists() and (_FRONTEND_DIST / "index.html").exists():

@@ -87,7 +87,7 @@ export default function HCODirectory() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
+          className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
         >
           <Plus size={16} /> Register Organization
         </button>
@@ -103,7 +103,7 @@ export default function HCODirectory() {
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="font-bold text-slate-900 text-base">{hco.name}</h4>
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold mt-1 inline-block">
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-primary-soft text-primary font-semibold mt-1 inline-block">
                     {hco.type}
                   </span>
                 </div>
@@ -133,7 +133,7 @@ export default function HCODirectory() {
             </div>
 
             <div className="mt-4 pt-3 border-t border-slate-100 text-right">
-              <span className="text-xs text-indigo-600 font-semibold">Active Institutional Account</span>
+              <span className="text-xs text-primary font-semibold">Active Institutional Account</span>
             </div>
           </div>
         ))}
@@ -218,7 +218,7 @@ export default function HCODirectory() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Save Organization
                 </button>

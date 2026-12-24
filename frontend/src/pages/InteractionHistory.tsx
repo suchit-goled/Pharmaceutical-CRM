@@ -76,7 +76,7 @@ export default function InteractionHistory() {
             placeholder="Search physician, clinic, notes..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:border-primary"
           />
         </div>
 
@@ -128,7 +128,7 @@ export default function InteractionHistory() {
                   <td className="p-4 font-medium text-slate-800">
                     {item.visitDate || "—"} {item.visitTime && <span className="text-slate-400 font-normal">({item.visitTime})</span>}
                   </td>
-                  <td className="p-4 font-semibold text-indigo-700">
+                  <td className="p-4 font-semibold text-primary">
                     {item.doctor}
                     {item.specialization && (
                       <span className="block text-xs font-normal text-slate-400">{item.specialization}</span>
@@ -136,7 +136,7 @@ export default function InteractionHistory() {
                   </td>
                   <td className="p-4 text-slate-600">{item.hospital || "—"}</td>
                   <td className="p-4">
-                    <span className="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-medium rounded-lg text-xs">
+                    <span className="px-2.5 py-1 bg-primary-soft text-primary font-medium rounded-lg text-xs">
                       {item.product}
                     </span>
                   </td>
@@ -203,7 +203,7 @@ export default function InteractionHistory() {
                 </div>
                 <div>
                   <span className="text-slate-400">Detailed Product:</span>
-                  <p className="font-semibold text-indigo-600">{selectedItem.product}</p>
+                  <p className="font-semibold text-primary">{selectedItem.product}</p>
                 </div>
                 <div>
                   <span className="text-slate-400">Recorded Sentiment:</span>

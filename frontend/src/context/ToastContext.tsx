@@ -45,14 +45,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             success: "bg-emerald-50 border-emerald-500 text-emerald-900",
             error: "bg-rose-50 border-rose-500 text-rose-900",
             warning: "bg-amber-50 border-amber-500 text-amber-900",
-            info: "bg-indigo-50 border-indigo-500 text-indigo-900",
+            info: "bg-primary-soft border-primary/30 text-primary",
           };
 
           const icons = {
             success: <CheckCircle2 className="text-emerald-600 shrink-0" size={20} />,
             error: <XCircle className="text-rose-600 shrink-0" size={20} />,
             warning: <AlertTriangle className="text-amber-600 shrink-0" size={20} />,
-            info: <Info className="text-indigo-600 shrink-0" size={20} />,
+            info: <Info className="text-primary shrink-0" size={20} />,
           };
 
           return (

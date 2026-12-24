@@ -342,7 +342,7 @@ export default function MyMedication() {
         );
       case "Under professional review":
         return (
-          <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800">
+          <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-primary-soft text-primary">
             Under Doctor Review
           </span>
         );
@@ -354,7 +354,7 @@ export default function MyMedication() {
         );
       default:
         return (
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-primary-soft text-primary">
             {status || "Scheduled"}
           </span>
         );
@@ -376,7 +376,7 @@ export default function MyMedication() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold">Today's Adherence</span>
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+            <div className="p-2 bg-primary-soft text-primary rounded-xl">
               <TrendingUp size={16} />
             </div>
           </div>
@@ -410,7 +410,7 @@ export default function MyMedication() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold">Verified Consumptions</span>
-            <div className="p-2 bg-purple-50 text-purple-600 rounded-xl">
+            <div className="p-2 bg-primary-soft text-primary rounded-xl">
               <ShieldCheck size={16} />
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function MyMedication() {
             <h3 className="text-2xl font-black text-slate-900 tracking-tight">
               {adherence ? `${adherence.verified_percentage}%` : "—"}
             </h3>
-            <span className="text-xs font-semibold text-purple-600">AI Confirmed</span>
+            <span className="text-xs font-semibold text-primary">AI Confirmed</span>
           </div>
           <p className="text-[11px] text-slate-400 mt-1">Doses verified with packaging check</p>
         </div>
@@ -445,13 +445,13 @@ export default function MyMedication() {
             onClick={() => setActiveTab("schedule")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition ${
               activeTab === "schedule"
-                ? "bg-white text-indigo-700 shadow-sm"
+                ? "bg-white text-primary shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Clock size={16} />
             <span>Today's Dosage Schedule</span>
-            <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-primary-soft text-primary text-[10px]">
               {doses.length}
             </span>
           </button>
@@ -459,7 +459,7 @@ export default function MyMedication() {
             onClick={() => setActiveTab("prescriptions")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition ${
               activeTab === "prescriptions"
-                ? "bg-white text-indigo-700 shadow-sm"
+                ? "bg-white text-primary shadow-sm"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -474,7 +474,7 @@ export default function MyMedication() {
         {canPrescribe && (
           <button
             onClick={() => setPrescribeModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-md shadow-indigo-100 transition"
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold shadow-md shadow-sm transition"
           >
             <Plus size={16} />
             <span>Assign New Prescription</span>
@@ -495,7 +495,7 @@ export default function MyMedication() {
                   onClick={() => setSelectedSlot(slot)}
                   className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition ${
                     active
-                      ? "bg-indigo-600 text-white shadow-sm"
+                      ? "bg-primary text-white shadow-sm"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
                   }`}
                 >
@@ -507,7 +507,7 @@ export default function MyMedication() {
 
           {loading ? (
             <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center">
-              <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+              <div className="w-8 h-8 border-4 border-primary/30 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
               <p className="text-xs font-semibold text-slate-500">Loading daily schedule & dosage reminders...</p>
             </div>
           ) : filteredDoses.length === 0 ? (
@@ -532,7 +532,7 @@ export default function MyMedication() {
                         ? "border-emerald-200 bg-emerald-50/20"
                         : isSkipped
                         ? "border-slate-200 opacity-70"
-                        : "border-slate-200 hover:border-indigo-300 hover:shadow-md"
+                        : "border-slate-200 hover:border-primary/30 hover:shadow-md"
                     }`}
                   >
                     <div>
@@ -540,7 +540,7 @@ export default function MyMedication() {
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div>
                           <div className="flex items-center gap-1.5 mb-1">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary-soft text-primary">
                               {dose.scheduled_slot} • {dose.scheduled_time}
                             </span>
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
@@ -602,7 +602,7 @@ export default function MyMedication() {
                         <button
                           type="button"
                           onClick={() => openVerificationModal(dose)}
-                          className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
+                          className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-primary hover:bg-primary text-white rounded-xl text-xs font-bold shadow-sm transition"
                         >
                           <Camera size={14} />
                           <span>Verify & Take Dose</span>
@@ -673,7 +673,7 @@ export default function MyMedication() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">{p.medicine_name}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary-soft text-primary">
                       {p.strength}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -718,7 +718,7 @@ export default function MyMedication() {
             <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-md">
+                  <span className="px-2 py-0.5 bg-primary-soft text-primary text-[10px] font-bold rounded-md">
                     Pre-Consumption Verification
                   </span>
                   <span className="text-xs text-slate-400">Safety Requirement</span>
@@ -736,8 +736,8 @@ export default function MyMedication() {
             </div>
 
             {/* Prescribed Target Reference Box */}
-            <div className="mt-4 p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs space-y-1 text-slate-700">
-              <span className="font-bold text-indigo-900 block mb-1">Target Prescribed Dose:</span>
+            <div className="mt-4 p-3.5 bg-primary-soft/70 border border-primary/30 rounded-xl text-xs space-y-1 text-slate-700">
+              <span className="font-bold text-primary block mb-1">Target Prescribed Dose:</span>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div><b>Medicine:</b> {verifyModalDose.medicine_name}</div>
                 <div><b>Strength:</b> {verifyModalDose.strength}</div>
@@ -752,7 +752,7 @@ export default function MyMedication() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Upload Packaging / Strip Photo (Optional)
                 </label>
-                <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-3 cursor-pointer transition bg-slate-50">
+                <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 border-primary/30 rounded-xl p-3 cursor-pointer transition bg-slate-50">
                   <Upload size={20} className="text-slate-400 mb-1" />
                   <span className="text-xs font-semibold text-slate-600">
                     {verifyImageBase64 ? "Image Selected ✓" : "Click to upload packaging or pill strip image"}
@@ -771,7 +771,7 @@ export default function MyMedication() {
                   value={verifyPackagingText}
                   onChange={(e) => setVerifyPackagingText(e.target.value)}
                   placeholder="e.g. CardioGuard 20mg Tablets EXP: 12/2027"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -779,7 +779,7 @@ export default function MyMedication() {
                 type="button"
                 onClick={runVerification}
                 disabled={verifying}
-                className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-primary hover:bg-primary text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {verifying ? (
                   <>
@@ -913,7 +913,7 @@ export default function MyMedication() {
                   onClick={() => setSkipReason(r)}
                   className={`w-full text-left p-2.5 rounded-xl border text-xs transition ${
                     skipReason === r
-                      ? "border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold"
+                      ? "border-primary/30 bg-primary-soft text-primary font-semibold"
                       : "border-slate-200 hover:bg-slate-50 text-slate-700"
                   }`}
                 >
@@ -927,7 +927,7 @@ export default function MyMedication() {
               placeholder="Additional reason or notes..."
               value={skipReason}
               onChange={(e) => setSkipReason(e.target.value)}
-              className="w-full p-2.5 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-500 mb-4"
+              className="w-full p-2.5 text-xs border border-slate-200 rounded-xl outline-none focus:border-primary/30 mb-4"
             />
 
             <div className="flex items-center justify-end gap-2">
@@ -976,7 +976,7 @@ export default function MyMedication() {
                     placeholder="e.g. CardioGuard"
                     value={prescribeForm.medicine_name}
                     onChange={(e) => setPrescribeForm({ ...prescribeForm, medicine_name: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-primary/30"
                   />
                 </div>
                 <div>
@@ -986,7 +986,7 @@ export default function MyMedication() {
                     placeholder="e.g. Atorvastatin Calcium"
                     value={prescribeForm.generic_name}
                     onChange={(e) => setPrescribeForm({ ...prescribeForm, generic_name: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-primary/30"
                   />
                 </div>
               </div>
@@ -1000,7 +1000,7 @@ export default function MyMedication() {
                     placeholder="e.g. 20mg"
                     value={prescribeForm.strength}
                     onChange={(e) => setPrescribeForm({ ...prescribeForm, strength: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full p-2.5 border border-slate-200 rounded-xl outline-none focus:border-primary/30"
                   />
                 </div>
                 <div>
@@ -1127,7 +1127,7 @@ export default function MyMedication() {
                 <button
                   type="submit"
                   disabled={submittingPrescription}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-md shadow-indigo-100 disabled:opacity-50"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl font-bold shadow-md shadow-sm disabled:opacity-50"
                 >
                   {submittingPrescription ? "Assigning..." : "Assign Prescription"}
                 </button>

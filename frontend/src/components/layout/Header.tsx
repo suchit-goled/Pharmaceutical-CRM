@@ -38,8 +38,8 @@ const ROUTE_LABELS: Record<string, string> = {
   "/pharmacy-inventory": "Retail Inventory",
   "/nearby-healthcare": "Nearby Healthcare",
   "/reports": "Reports & Analytics",
-  "/users": "User Management",
-  "/audit-logs": "Audit Logs",
+  "/admin/users": "User Management",
+  "/admin/audit-logs": "Audit Logs",
 };
 
 const QUICK_ROUTES = Object.entries(ROUTE_LABELS).map(([path, label]) => ({

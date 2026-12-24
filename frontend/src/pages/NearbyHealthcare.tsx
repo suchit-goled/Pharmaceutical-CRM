@@ -150,10 +150,10 @@ export default function NearbyHealthcare() {
     // User location marker (pulse beacon)
     const userMarkerHtml = `
       <div class="relative flex items-center justify-center">
-        <div class="w-6 h-6 bg-indigo-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white">
+        <div class="w-6 h-6 bg-primary rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white">
           <div class="w-2 h-2 bg-white rounded-full"></div>
         </div>
-        <div class="absolute w-10 h-10 bg-indigo-400 rounded-full animate-ping opacity-40"></div>
+        <div class="absolute w-10 h-10 bg-primary rounded-full animate-ping opacity-40"></div>
       </div>
     `;
     const userIcon = L.divIcon({
@@ -169,13 +169,13 @@ export default function NearbyHealthcare() {
     // Facility markers
     facilities.forEach((f) => {
       if (f.latitude && f.longitude) {
-        let pinColor = "bg-indigo-600";
+        let pinColor = "bg-primary";
         let letter = "H";
         if (f.type === "Pharmacy") {
           pinColor = "bg-emerald-600";
           letter = "P";
         } else if (f.type === "Clinic") {
-          pinColor = "bg-purple-600";
+          pinColor = "bg-primary";
           letter = "C";
         }
 
@@ -199,10 +199,10 @@ export default function NearbyHealthcare() {
         const popupContent = `
           <div class="p-1 font-sans text-xs min-w-[180px]">
             <p class="font-bold text-slate-900 text-sm">${f.name}</p>
-            <p class="text-indigo-600 font-semibold mt-0.5">${f.type} • ${f.distance_km || 0} km</p>
+            <p class="text-primary font-semibold mt-0.5">${f.type} • ${f.distance_km || 0} km</p>
             <p class="text-slate-500 mt-1">${f.address || ""}</p>
             <p class="text-slate-600 text-[11px] mt-1">📞 ${f.phone || "On site"}</p>
-            <a href="${f.directions_url}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md hover:bg-indigo-100">
+            <a href="${f.directions_url}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-primary bg-primary-soft px-2 py-1 rounded-md hover:bg-primary-soft">
               Directions ➔
             </a>
           </div>
@@ -247,7 +247,7 @@ export default function NearbyHealthcare() {
       {/* Top Banner / Location Bar */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
             <Compass size={22} />
           </div>
           <div>
@@ -272,13 +272,13 @@ export default function NearbyHealthcare() {
                 placeholder="Search 6-digit PIN (e.g. 560038), locality, city..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-indigo-500 focus:bg-white transition"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-primary/30 focus:bg-white transition"
               />
             </div>
             <button
               type="submit"
               disabled={searching}
-              className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition disabled:opacity-50"
+              className="px-3.5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold shadow-sm transition disabled:opacity-50"
             >
               {searching ? "Finding..." : "Go"}
             </button>
@@ -291,7 +291,7 @@ export default function NearbyHealthcare() {
             className="flex items-center gap-1.5 px-3.5 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition"
             title="Detect GPS Location"
           >
-            <Navigation size={15} className={`text-indigo-600 ${locating ? "animate-spin" : ""}`} />
+            <Navigation size={15} className={`text-primary ${locating ? "animate-spin" : ""}`} />
             <span>{locating ? "Detecting..." : "Use My GPS"}</span>
           </button>
 
@@ -343,7 +343,7 @@ export default function NearbyHealthcare() {
               onClick={() => setCategory(tab.val)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition shadow-sm ${
                 active
-                  ? "bg-indigo-600 text-white shadow-indigo-100"
+                  ? "bg-primary text-white shadow-sm"
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -365,7 +365,7 @@ export default function NearbyHealthcare() {
         <div className="lg:col-span-5 space-y-3.5 max-h-[720px] overflow-y-auto pr-1">
           {loading ? (
             <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center">
-              <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+              <div className="w-8 h-8 border-4 border-primary/30 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
               <p className="text-xs font-semibold text-slate-500">Discovering nearby healthcare providers...</p>
             </div>
           ) : facilities.length === 0 ? (
@@ -379,7 +379,7 @@ export default function NearbyHealthcare() {
               </p>
               <button
                 onClick={() => setRadiusKm(50)}
-                className="px-4 py-2 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-xl hover:bg-indigo-100 transition"
+                className="px-4 py-2 bg-primary-soft text-primary text-xs font-semibold rounded-xl hover:bg-primary-soft transition"
               >
                 Expand to 50 km Radius
               </button>
@@ -387,11 +387,11 @@ export default function NearbyHealthcare() {
           ) : (
             facilities.map((facility, idx) => {
               const isSelected = selectedFacility?.name === facility.name;
-              let badgeColor = "bg-indigo-50 text-indigo-700 border-indigo-200";
+              let badgeColor = "bg-primary-soft text-primary border-primary/30";
               if (facility.type === "Pharmacy") {
                 badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
               } else if (facility.type === "Clinic") {
-                badgeColor = "bg-purple-50 text-purple-700 border-purple-200";
+                badgeColor = "bg-primary-soft text-primary border-primary/30";
               }
 
               return (
@@ -400,7 +400,7 @@ export default function NearbyHealthcare() {
                   onClick={() => focusFacilityOnMap(facility)}
                   className={`bg-white p-4 rounded-2xl border transition cursor-pointer shadow-sm ${
                     isSelected
-                      ? "border-indigo-600 ring-2 ring-indigo-500/20 shadow-md"
+                      ? "border-primary/30 ring-2 focus:border-primary/20 shadow-md"
                       : "border-slate-200 hover:border-slate-300 hover:shadow-md"
                   }`}
                 >
@@ -446,7 +446,7 @@ export default function NearbyHealthcare() {
                         e.stopPropagation();
                         focusFacilityOnMap(facility);
                       }}
-                      className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                      className="text-xs font-semibold text-primary hover:text-primary"
                     >
                       Show on Map
                     </button>
@@ -473,7 +473,7 @@ export default function NearbyHealthcare() {
             {/* Map Header */}
             <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
               <span className="font-semibold flex items-center gap-1.5">
-                <Compass size={15} className="text-indigo-600" /> Interactive Healthcare GeoMap
+                <Compass size={15} className="text-primary" /> Interactive Healthcare GeoMap
               </span>
               <span className="text-slate-500 text-[11px]">
                 Showing {facilities.length} locations • OpenStreetMap Leaflet

@@ -46,7 +46,7 @@ export default function Reports() {
         {/* Card 1: Interactions Report */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-4">
+            <div className="w-12 h-12 bg-primary-soft text-primary rounded-xl flex items-center justify-center mb-4">
               <FileText size={24} />
             </div>
             <h4 className="font-bold text-slate-900 text-lg">Call Reporting & Interactions</h4>
@@ -58,7 +58,7 @@ export default function Reports() {
             <button
               onClick={() => triggerExport("interactions", "pdf")}
               disabled={loadingKey === "interactions-pdf"}
-              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+              className="w-full py-2.5 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
             >
               {loadingKey === "interactions-pdf" ? (
                 <>

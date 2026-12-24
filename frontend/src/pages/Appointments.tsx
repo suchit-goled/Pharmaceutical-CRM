@@ -297,7 +297,7 @@ export default function Appointments() {
                 <h3 className="text-lg font-bold text-slate-800">
                   {isDoctor ? "Patient Consultation Management" : "My Scheduled Consultations"}
                 </h3>
-                <span className="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-indigo-200 flex items-center gap-1">
+                <span className="bg-primary-soft text-primary text-xs px-2.5 py-0.5 rounded-full font-semibold border border-primary/30 flex items-center gap-1">
                   <Languages size={12} />
                   8 Indian Languages Supported
                 </span>
@@ -317,7 +317,7 @@ export default function Appointments() {
                     setAiMessage(selectedAppt.reason);
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-teal-600 to-indigo-600 hover:from-teal-700 hover:to-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-teal-600 bg-primary hover:from-teal-700 hover:bg-primary text-white text-xs font-semibold rounded-xl shadow-sm transition"
               >
                 <Sparkles size={16} />
                 Bilingual AI Consultation
@@ -326,7 +326,7 @@ export default function Appointments() {
               {!isDoctor && (
                 <button
                   onClick={() => setShowBookModal(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md transition"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary text-white text-sm font-semibold rounded-xl shadow-md transition"
                 >
                   <Plus size={18} />
                   Book Doctor Appointment
@@ -338,7 +338,7 @@ export default function Appointments() {
           {/* Appointments Grid / List */}
           {loading ? (
             <div className="flex justify-center items-center py-16">
-              <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-10 h-10 border-4 border-primary/30 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : appointments.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
@@ -352,7 +352,7 @@ export default function Appointments() {
               {!isDoctor && (
                 <button
                   onClick={() => setShowBookModal(true)}
-                  className="mt-4 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs font-semibold transition"
+                  className="mt-4 px-4 py-2 bg-primary-soft text-primary hover:bg-primary-soft rounded-xl text-xs font-semibold transition"
                 >
                   Schedule Your First Appointment
                 </button>
@@ -369,7 +369,7 @@ export default function Appointments() {
                 return (
                   <div
                     key={appt.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-indigo-200 transition"
+                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-primary/30 transition"
                   >
                     <div>
                       {/* Status & Type Header */}
@@ -381,7 +381,7 @@ export default function Appointments() {
                               : isRequested
                               ? "bg-amber-50 text-amber-700 border border-amber-200"
                               : isCompleted
-                              ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                              ? "bg-primary-soft text-primary border border-primary/30"
                               : "bg-rose-50 text-rose-700 border border-rose-200"
                           }`}
                         >
@@ -395,7 +395,7 @@ export default function Appointments() {
                         <div className="flex items-center gap-1.5">
                           <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
                             {appt.appointment_type === "Virtual / Video" ? (
-                              <Video size={12} className="text-indigo-600" />
+                              <Video size={12} className="text-primary" />
                             ) : (
                               <MapPin size={12} className="text-slate-600" />
                             )}
@@ -413,7 +413,7 @@ export default function Appointments() {
                           {isDoctor ? "Patient Details" : "Consulting Physician"}
                         </p>
                         <h4 className="text-base font-bold text-slate-800 flex items-center gap-2 mt-0.5">
-                          <Stethoscope size={16} className="text-indigo-600 shrink-0" />
+                          <Stethoscope size={16} className="text-primary shrink-0" />
                           {isDoctor ? appt.patient_name : appt.doctor_name || "Specialist Physician"}
                         </h4>
                         {appt.patient_language && (
@@ -427,11 +427,11 @@ export default function Appointments() {
                       {/* Date & Time Slot */}
                       <div className="bg-slate-50 rounded-xl p-3 flex items-center justify-between text-xs text-slate-700 font-medium mb-3">
                         <div className="flex items-center gap-2">
-                          <Calendar size={14} className="text-indigo-600" />
+                          <Calendar size={14} className="text-primary" />
                           <span>{appt.appointment_date}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Clock size={14} className="text-indigo-600" />
+                          <Clock size={14} className="text-primary" />
                           <span>{appt.slot_time}</span>
                         </div>
                       </div>
@@ -444,16 +444,16 @@ export default function Appointments() {
 
                       {/* Clinical Diagnosis if completed */}
                       {appt.diagnosis && (
-                        <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-xs space-y-1 mb-3">
-                          <p className="font-semibold text-indigo-900 flex items-center gap-1">
+                        <div className="p-3 bg-primary-soft border border-primary/30 rounded-xl text-xs space-y-1 mb-3">
+                          <p className="font-semibold text-primary flex items-center gap-1">
                             <FileText size={12} /> Diagnosis: {appt.diagnosis}
                           </p>
                           {appt.clinical_notes && (
-                            <p className="text-indigo-700 text-[11px] mt-1 whitespace-pre-line">{appt.clinical_notes}</p>
+                            <p className="text-primary text-[11px] mt-1 whitespace-pre-line">{appt.clinical_notes}</p>
                           )}
                           {appt.clinical_summary_english && (
-                            <div className="mt-2 pt-2 border-t border-indigo-200/50">
-                              <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wide">Doctor-Reviewed English Summary:</span>
+                            <div className="mt-2 pt-2 border-t border-primary/30/50">
+                              <span className="text-[10px] font-bold text-primary uppercase tracking-wide">Doctor-Reviewed English Summary:</span>
                               <p className="text-[11px] text-slate-700 mt-0.5">{appt.clinical_summary_english}</p>
                             </div>
                           )}
@@ -491,7 +491,7 @@ export default function Appointments() {
                                 });
                                 setShowConsultModal(true);
                               }}
-                              className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                              className="flex-1 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                             >
                               Conduct Consultation
                             </button>
@@ -528,7 +528,7 @@ export default function Appointments() {
                             </div>
                           )}
                           {isCompleted && (
-                            <div className="w-full text-center text-xs text-indigo-700 font-semibold py-1.5 bg-indigo-50 rounded-xl border border-indigo-200">
+                            <div className="w-full text-center text-xs text-primary font-semibold py-1.5 bg-primary-soft rounded-xl border border-primary/30">
                               Consultation Completed
                             </div>
                           )}
@@ -547,7 +547,7 @@ export default function Appointments() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <Calendar size={18} className="text-indigo-600" />
+                <Calendar size={18} className="text-primary" />
                 Book Doctor Appointment
               </h3>
               <button
@@ -567,7 +567,7 @@ export default function Appointments() {
                 <select
                   value={bookForm.hcp_id}
                   onChange={(e) => setBookForm({ ...bookForm, hcp_id: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 >
                   <option value="">Any Available Specialist</option>
                   {hcps.map((hcp) => (
@@ -596,7 +596,7 @@ export default function Appointments() {
                         })}
                         className={`py-2 px-2 text-[11px] font-semibold rounded-xl border transition flex items-center justify-center gap-1.5 ${
                           bookForm.appointment_type === type
-                            ? "bg-indigo-50 border-indigo-600 text-indigo-700"
+                            ? "bg-primary-soft border-primary/30 text-primary"
                             : "border-slate-200 text-slate-600 hover:bg-slate-50"
                         }`}
                       >
@@ -615,7 +615,7 @@ export default function Appointments() {
                   <select
                     value={bookForm.patient_language}
                     onChange={(e) => setBookForm({ ...bookForm, patient_language: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   >
                     <option value="English">English</option>
                     <option value="Hindi">Hindi (हिंदी)</option>
@@ -639,7 +639,7 @@ export default function Appointments() {
                     min={new Date().toISOString().split("T")[0]}
                     value={bookForm.appointment_date}
                     onChange={(e) => setBookForm({ ...bookForm, appointment_date: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   />
                 </div>
                 <div>
@@ -647,7 +647,7 @@ export default function Appointments() {
                   <select
                     value={bookForm.slot_time}
                     onChange={(e) => setBookForm({ ...bookForm, slot_time: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   >
                     <option>09:00 AM IST</option>
                     <option>10:00 AM IST</option>
@@ -677,7 +677,7 @@ export default function Appointments() {
                   value={bookForm.reason}
                   onChange={(e) => setBookForm({ ...bookForm, reason: e.target.value })}
                   placeholder="Describe your health symptoms, questions or medication renewal requests in English or your native language..."
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -692,7 +692,7 @@ export default function Appointments() {
                 <button
                   type="submit"
                   disabled={submittingBook}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingBook ? "Booking..." : "Submit Appointment Request"}
                 </button>
@@ -708,7 +708,7 @@ export default function Appointments() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <Stethoscope size={18} className="text-indigo-600" />
+                <Stethoscope size={18} className="text-primary" />
                 Document Clinical Consultation (EHR)
               </h3>
               <button
@@ -722,7 +722,7 @@ export default function Appointments() {
             <div className="bg-slate-50 p-3 rounded-xl text-xs space-y-1">
               <div className="flex items-center justify-between">
                 <p className="font-semibold text-slate-700">Patient: {selectedAppt.patient_name}</p>
-                <span className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-medium">
+                <span className="text-[11px] text-primary bg-primary-soft border border-primary/30 px-2 py-0.5 rounded font-medium">
                   Lang: {selectedAppt.patient_language || "English"}
                 </span>
               </div>
@@ -738,7 +738,7 @@ export default function Appointments() {
                   setAiLang(selectedAppt.patient_language || "Hindi");
                   setShowAIModal(true);
                 }}
-                className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1.5 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="text-xs text-primary hover:text-primary font-semibold flex items-center gap-1.5 bg-primary-soft px-3 py-1.5 rounded-lg border border-primary/30"
               >
                 <Sparkles size={14} /> Open Bilingual AI Assistant
               </button>
@@ -755,7 +755,7 @@ export default function Appointments() {
                   placeholder="e.g. Essential Hypertension, Acute Upper Respiratory Infection"
                   value={consultForm.diagnosis}
                   onChange={(e) => setConsultForm({ ...consultForm, diagnosis: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -769,7 +769,7 @@ export default function Appointments() {
                   placeholder="Record patient vitals (BP, SpO2, Temp), examination findings, dietary advice, and follow-up recommendation..."
                   value={consultForm.clinical_notes}
                   onChange={(e) => setConsultForm({ ...consultForm, clinical_notes: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -784,7 +784,7 @@ export default function Appointments() {
                 <button
                   type="submit"
                   disabled={submittingConsult}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingConsult ? "Saving..." : "Save & Complete Consultation"}
                 </button>
@@ -800,7 +800,7 @@ export default function Appointments() {
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                <div className="p-2 bg-primary-soft text-primary rounded-xl">
                   <Languages size={20} />
                 </div>
                 <div>
@@ -829,7 +829,7 @@ export default function Appointments() {
                   type="text"
                   value={aiPatientName}
                   onChange={(e) => setAiPatientName(e.target.value)}
-                  className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   placeholder="Patient Name"
                 />
               </div>
@@ -841,7 +841,7 @@ export default function Appointments() {
                 <select
                   value={aiLang}
                   onChange={(e) => setAiLang(e.target.value)}
-                  className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600 font-medium"
+                  className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30 font-medium"
                 >
                   <option value="Hindi">Hindi (हिंदी)</option>
                   <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
@@ -864,7 +864,7 @@ export default function Appointments() {
                 value={aiMessage}
                 onChange={(e) => setAiMessage(e.target.value)}
                 placeholder="e.g. मुझे 3 दिन से तेज़ बुखार, गले में खराश और बदन दर्द है (or 'nanna thale novu ide mattu jwara ide')..."
-                className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                className="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
               />
             </div>
 
@@ -877,7 +877,7 @@ export default function Appointments() {
                 type="button"
                 onClick={handleRunAIConsultation}
                 disabled={aiLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition"
+                className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary text-white text-xs font-semibold rounded-xl transition"
               >
                 {aiLoading ? (
                   <>
@@ -954,22 +954,22 @@ export default function Appointments() {
                 )}
 
                 {/* Clinical Summary English */}
-                <div className="p-3.5 bg-indigo-50 border border-indigo-200 rounded-xl">
+                <div className="p-3.5 bg-primary-soft border border-primary/30 rounded-xl">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                       Doctor-Reviewed English Clinical Summary
                     </span>
                     {isDoctor && showConsultModal && (
                       <button
                         type="button"
                         onClick={copyAIToClinicalNotes}
-                        className="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1 rounded-lg transition"
+                        className="text-xs bg-primary hover:bg-primary text-white font-semibold px-2.5 py-1 rounded-lg transition"
                       >
                         Copy to Clinical Notes
                       </button>
                     )}
                   </div>
-                  <p className="text-xs text-indigo-950 mt-1 font-medium leading-relaxed">
+                  <p className="text-xs text-foreground mt-1 font-medium leading-relaxed">
                     {aiResult.clinical_summary_english}
                   </p>
                 </div>

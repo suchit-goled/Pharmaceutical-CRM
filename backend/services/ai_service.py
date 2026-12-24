@@ -31,9 +31,9 @@ def get_groq_client():
 
 def clean_json_output(text: str) -> dict:
     """
-    Robust JSON parser for LLM responses handling markdown codeblocks and leading/trailing chatter.
+    Robust JSON parser for LLM responses handling thinking tags, markdown codeblocks, and chatter.
     """
-    text = text.strip()
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.MULTILINE)
         text = re.sub(r"\s*```$", "", text, flags=re.MULTILINE)
@@ -67,13 +67,21 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
 
     # 2. Hospital / HCO extraction
     hospital = ""
-    hosp_match = re.search(r"([A-Z][a-zA-Z\s]+(?:Hospital|Clinic|Medical Center|Health|Infirmary|Health City))", prompt)
+    hosp_match = re.search(
+        r"(?:at|in|from|@)\s+([A-Z][a-zA-Z0-9\s&.-]{1,60}?(?:Hospital|Clinic|Medical Center|Infirmary|Health City)(?:\s+[A-Z][a-zA-Z]+)?)",
+        prompt,
+    )
+    if not hosp_match:
+        hosp_match = re.search(
+            r"\b([A-Z][a-zA-Z0-9&.-]+(?:\s+[A-Z][a-zA-Z0-9&.-]+){0,3}\s+(?:Hospital|Clinic|Medical Center|Infirmary|Health City))\b",
+            prompt,
+        )
     if hosp_match:
         hospital = hosp_match.group(1).strip()
     else:
         for common in [
-            "MedIntel Specialty Hospital", "Apollo Hospital", "Fortis Hospital", 
-            "Manipal Hospital", "Narayana Health", "Max Healthcare", 
+            "Aarogya Multispeciality Hospital", "MedIntel Specialty Hospital", "Apollo Hospital",
+            "Fortis Hospital", "Manipal Hospital", "Narayana Health", "Max Healthcare",
             "Mount Sinai", "Mayo Clinic", "Cleveland Clinic", "Mercy Hospital"
         ]:
             if common.lower() in prompt.lower():
@@ -105,13 +113,13 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
             break
 
     # 4. Product extraction
-    product = "Telmisartan 40mg"
+    product = ""
     known_products = [
         "Telmisartan 40mg", "Telmisartan", "Augmentin 625mg", "Augmentin", 
         "Dolo 650", "Glycomet 500mg SR", "Glycomet", "Pan-D", "Azithromycin 500mg", 
         "Azithromycin", "Paracetamol", "Amlodipine 5mg", "Amlodipine", 
-        "Rosuvastatin 10mg", "Rosuvastatin", "CardioGuard", "OncoShield", 
-        "NeuroCalm", "GlucoFlow", "Atorvastatin", "Pembrolizumab", "Metformin"
+        "Rosuvastatin 10mg", "Rosuvastatin", "CardioGuard 40mg", "CardioGuard",
+        "OncoShield", "NeuroCalm", "GlucoFlow", "Atorvastatin", "Pembrolizumab", "Metformin"
     ]
     for p in known_products:
         if p.lower() in prompt.lower():
@@ -136,19 +144,26 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
         sentiment = "Negative"
 
     summary = prompt.strip()[:240] + ("..." if len(prompt.strip()) > 240 else "")
-    outcomes = f"Discussed efficacy and clinical trial data for {product}. Physician showed {sentiment.lower()} reception."
-    followUp = date.fromordinal(date.today().toordinal() + 14).isoformat()
+    outcomes = (
+        f"Discussed efficacy and clinical trial data for {product}. Physician showed {sentiment.lower()} reception."
+        if product else ""
+    )
+    follow_days = 14
+    days_match = re.search(r"follow\s*-?\s*up\s+in\s+(\d+)\s+days?", prompt, re.IGNORECASE)
+    if days_match:
+        follow_days = int(days_match.group(1))
+    followUp = date.fromordinal(date.today().toordinal() + follow_days).isoformat()
 
     return {
-        "doctor": doctor or "Dr. Gregory House",
-        "hospital": hospital or "MedIntel Specialty Hospital",
-        "specialization": specialization,
-        "interactionType": "In-Person Detailing",
+        "doctor": doctor,
+        "hospital": hospital,
+        "specialization": specialization if specialization != "General Medicine" or "general" in prompt.lower() else "",
+        "interactionType": "In-Person Detailing" if any(w in prompt.lower() for w in ("met ", "visited ", "detailing", "clinic", "hospital")) else "",
         "visitDate": today,
-        "visitTime": "10:30",
-        "attendees": "Chief Pharmacist, Clinical Fellow",
+        "visitTime": "",
+        "attendees": "",
         "product": product,
-        "materials": f"{product} Phase III Clinical Study Monograph",
+        "materials": "",
         "samples": samples,
         "notes": prompt.strip(),
         "sentiment": sentiment,
@@ -156,11 +171,11 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
         "followUp": followUp,
         "summary": summary,
         "confidence": 88,
-        "topics": [specialization, product, "Dosage & Tolerability", "Clinical Efficacy"],
+        "topics": [t for t in [specialization, product, "Dosage & Tolerability", "Clinical Efficacy"] if t],
         "suggestions": {
-            "nextAction": f"Deliver Phase III comparative trial whitepaper to {doctor or 'physician'}",
+            "nextAction": f"Follow up with {doctor or 'physician'}" + (f" regarding {product}" if product else ""),
             "followUp": followUp,
-            "recommendedMaterial": f"{product} Tolerability Profile Sheet",
+            "recommendedMaterial": f"{product} Tolerability Profile Sheet" if product else "",
             "engagementScore": 85 if sentiment == "Positive" else 65,
             "priority": "High" if sentiment == "Positive" else "Medium"
         },
@@ -169,12 +184,12 @@ def fallback_extract(prompt: str) -> Dict[str, Any]:
             "visitSuccessScore": 88 if sentiment == "Positive" else 60,
             "competitorRisk": "Low" if sentiment == "Positive" else "Moderate",
             "doctorCategory": "Key Opinion Leader (Tier 1)",
-            "businessOpportunity": f"High potential adoption for {specialization} patient cohort."
+            "businessOpportunity": f"Potential adoption for {specialization} patient cohort."
         },
         "compliance": {
-            "ready": bool(doctor and hospital),
-            "missingFields": [f for f, v in [("doctor", doctor), ("hospital", hospital)] if not v],
-            "risk": "Low" if (doctor and hospital) else "Medium"
+            "ready": bool(doctor and hospital and product),
+            "missingFields": [f for f, v in [("doctor", doctor), ("hospital", hospital), ("product", product)] if not v],
+            "risk": "Low" if (doctor and hospital and product) else "Medium"
         },
         "ai_meta": {
             "mode": "deterministic_fallback",

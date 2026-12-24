@@ -90,7 +90,7 @@ export default function AuditLogs() {
                   {new Date(log.timestamp).toLocaleString()}
                 </td>
                 <td className="p-4">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 font-sans">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-soft text-primary font-sans">
                     {log.action}
                   </span>
                 </td>

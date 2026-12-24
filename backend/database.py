@@ -67,11 +67,13 @@ SessionLocal = sessionmaker(
 _IS_INITIALIZED = False
 
 def ensure_db_initialized():
-    """Ensure all tables exist and baseline Indian Healthcare test accounts are seeded."""
+    """Ensure all tables exist, baseline accounts exist, and hospital marketing demo data is seeded."""
     global _IS_INITIALIZED
     try:
         import models
         Base.metadata.create_all(bind=engine)
+        from hospital_marketing.migrations import run_migrations
+        run_migrations(engine)
         db = SessionLocal()
         try:
             user_count = db.query(models.User).count()
@@ -81,6 +83,8 @@ def ensure_db_initialized():
                 seed_indian_data.SessionLocal = SessionLocal
                 seed_indian_data.seed_india()
                 logger.info("Auto-seeding completed.")
+            from hospital_marketing.seed import seed_hospital_marketing
+            seed_hospital_marketing(db)
             _IS_INITIALIZED = True
         finally:
             db.close()

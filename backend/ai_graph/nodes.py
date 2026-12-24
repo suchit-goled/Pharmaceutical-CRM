@@ -21,24 +21,40 @@ from .prompts import (
 
 logger = logging.getLogger("ai_graph.nodes")
 
+CANDIDATE_GROQ_MODELS = [
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+]
+
+
+def _candidate_models() -> list[str]:
+    ordered = []
+    for m in [settings.GROQ_MODEL, *CANDIDATE_GROQ_MODELS]:
+        if m and m not in ordered:
+            ordered.append(m)
+    return ordered
+
+
 def ask_llm(prompt: str) -> Optional[str]:
     """
-    Invokes Groq LLM with timeout and returns text content.
-    Returns None if client is unavailable or an error occurs.
+    Invokes Groq LLM with automatic model fallback and returns text content.
+    Returns None if client is unavailable or all candidate models fail.
     """
     client = get_groq_client()
     if not client:
         return None
-    try:
-        response = client.chat.completions.create(
-            model=settings.GROQ_MODEL,
-            temperature=0,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return response.choices[0].message.content
-    except Exception as e:
-        logger.warning("Groq call failed: %s", e)
-        return None
+    for model_name in _candidate_models():
+        try:
+            response = client.chat.completions.create(
+                model=model_name,
+                temperature=0,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            logger.warning("Groq call failed on model %s: %s", model_name, e)
+    return None
 
 # =========================================================
 # NODE 1: EXTRACTION

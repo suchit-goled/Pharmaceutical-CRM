@@ -4,6 +4,7 @@ import { ShieldCheck, Lock, Mail, ArrowRight, Activity } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { Button, Input, PasswordInput } from "../components/ui";
+import clinicalReceptionImg from "../assets/images/auth/clinical-reception.jpg";
 
 export default function Login() {
   const { login } = useAuth();
@@ -127,13 +128,14 @@ export default function Login() {
 
       {/* Right: Restrained Clinical Enterprise Panel (Desktop only) */}
       <div className="hidden lg:flex flex-col justify-between p-14 bg-[#0F766E] text-white relative overflow-hidden">
+        <img
+          src={clinicalReceptionImg}
+          alt="Modern Indian clinical reception and hospital lobby"
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
+        />
         <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.6) 1px, transparent 0)",
-            backgroundSize: "24px 24px",
-          }}
+          className="absolute inset-0 bg-[#0F766E]/75 pointer-events-none"
         />
 
         <div className="relative z-10 flex items-center gap-2 text-xs font-medium text-teal-100">

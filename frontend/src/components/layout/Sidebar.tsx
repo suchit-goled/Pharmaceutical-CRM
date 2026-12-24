@@ -12,6 +12,8 @@ import {
   Target,
   CheckSquare,
   Megaphone,
+  MessageSquare,
+  PlugZap,
   ShoppingBag,
   Package,
   MapPin,
@@ -54,9 +56,19 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "HCO Directory", to: "/hcos", icon: Building2, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP", "PHARMACIST"] },
       { label: "Log Visit (AI)", to: "/log-interaction", icon: Sparkles, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP"] },
       { label: "Interactions", to: "/interactions", icon: History, roles: ["ADMIN", "MEDICAL_DIRECTOR", "DOCTOR", "SALES_REP"] },
-      { label: "Lead Pipeline", to: "/leads", icon: Target, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
       { label: "Tasks", to: "/tasks", icon: CheckSquare, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP", "DOCTOR"] },
       { label: "Campaigns", to: "/campaigns", icon: Megaphone, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+    ],
+  },
+  {
+    title: "Lead Pipelines",
+    items: [
+      { label: "Overview", to: "/leads/overview", icon: LayoutDashboard, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "Meta Ads", to: "/leads/meta-ads", icon: Megaphone, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "Google Analytics", to: "/leads/google-analytics", icon: BarChart3, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "WhatsApp Inbox", to: "/leads/whatsapp-inbox", icon: MessageSquare, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "Lead Pipeline", to: "/leads", icon: Target, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
+      { label: "Integrations", to: "/leads/integrations", icon: PlugZap, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
     ],
   },
   {
@@ -71,8 +83,8 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Management",
     items: [
       { label: "Reports & Analytics", to: "/reports", icon: BarChart3, roles: ["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"] },
-      { label: "User Management", to: "/users", icon: UserCog, roles: ["ADMIN"] },
-      { label: "Audit Logs", to: "/audit-logs", icon: ShieldCheck, roles: ["ADMIN", "COMPLIANCE_OFFICER"] },
+      { label: "User Management", to: "/admin/users", icon: UserCog, roles: ["ADMIN"] },
+      { label: "Audit Logs", to: "/admin/audit-logs", icon: ShieldCheck, roles: ["ADMIN", "COMPLIANCE_OFFICER"] },
     ],
   },
 ];
@@ -139,6 +151,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }: Sideba
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
+                      end={item.to === "/leads"}
                       onClick={onCloseMobile}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>

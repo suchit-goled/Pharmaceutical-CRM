@@ -26,21 +26,25 @@ export default function PharmaAIAssistant() {
 
   const [message, setMessage] = useState("");
 
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
       text:
-        "👋 Hi! I'm PharmaAI Assistant.\n\nI can edit CRM fields, rewrite summaries, explain AI decisions and generate follow-up content.",
+        "Hi, I'm PharmaAI Assistant.\n\nI can edit CRM fields, rewrite summaries, explain AI decisions, and generate follow-up content.",
     },
   ]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
+    if (messages.length <= 1) return;
+    const container = chatContainerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages]);
+  }, [messages.length, loading]);
 
   const quickActions = [
     "Rewrite Summary",
@@ -150,209 +154,124 @@ const reply =
   }
 }
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-lg">
+    <div className="flex flex-col h-full min-h-0 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
 
       {/* Header */}
-
-      <div className="flex items-center justify-between border-b border-slate-200 p-5">
-
+      <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3 shrink-0">
         <div className="flex items-center gap-3">
-
-          <div className="rounded-full bg-blue-100 p-3">
-            <Bot className="text-blue-600" size={24} />
+          <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+            <Bot size={18} />
           </div>
-
           <div>
-            <h2 className="text-xl font-bold">
-              💊 PharmaAI Assistant
+            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+              PharmaAI Assistant
             </h2>
-
-            <p className="text-sm text-slate-500">
-              AI-powered CRM Assistant
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              AI-powered visit documentation & CRM assistant
             </p>
           </div>
-
         </div>
-
-        <Sparkles className="text-yellow-500" />
-
-      </div>
-
-      {/* Capabilities */}
-
-      <div className="border-b border-slate-200 bg-slate-50 p-4">
-
-        <p className="mb-3 text-sm font-semibold text-slate-700">
-          I can help you:
-        </p>
-
-        <div className="grid grid-cols-2 gap-2 text-sm">
-
-          <div>✔ Edit CRM fields</div>
-
-          <div>✔ Rewrite summaries</div>
-
-          <div>✔ Explain AI decisions</div>
-
-          <div>✔ Generate follow-up email</div>
-
-          <div>✔ Improve notes</div>
-
-          <div>✔ Recommend next visit</div>
-
-        </div>
-
+        <Sparkles size={16} className="text-[var(--color-primary)]" />
       </div>
 
       {/* Quick Actions */}
-
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 p-4">
-
+      <div className="flex flex-wrap gap-1.5 border-b border-[var(--color-border)] bg-[var(--color-muted)]/50 px-4 py-2.5 shrink-0">
         {quickActions.map((action) => (
           <button
             key={action}
+            type="button"
             onClick={() => send(action)}
-            className="rounded-full bg-blue-50 px-3 py-2 text-sm text-blue-700 transition hover:bg-blue-100"
+            disabled={loading}
+            className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] disabled:opacity-50"
           >
             {action}
           </button>
         ))}
-
       </div>
 
-      {/* Chat */}
-
-      <div className="h-[420px] overflow-y-auto bg-slate-50 p-5 space-y-5">
-
+      {/* Chat Messages */}
+      <div
+        ref={chatContainerRef}
+        className="flex-1 min-h-0 overflow-y-auto bg-[var(--color-background)] p-4 space-y-4"
+      >
         {messages.map((msg, index) => (
-
           <div
             key={index}
             className={`flex ${
-              msg.role === "user"
-                ? "justify-end"
-                : "justify-start"
+              msg.role === "user" ? "justify-end" : "justify-start"
             }`}
           >
-
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 shadow ${
+              className={`max-w-[85%] rounded-[var(--radius-lg)] px-3.5 py-2.5 text-sm ${
                 msg.role === "user"
-                  ? "bg-blue-600 text-white"
-                  : "bg-white border border-slate-200"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)]"
               }`}
             >
-
-              <div className="mb-2 flex items-center gap-2">
-
+              <div className="mb-1.5 flex items-center gap-1.5">
                 {msg.role === "assistant" ? (
-                  <Bot size={18} />
+                  <Bot size={14} className="text-[var(--color-primary)]" />
                 ) : (
-                  <User size={18} />
+                  <User size={14} className="text-white/90" />
                 )}
-
-                <span className="text-xs font-semibold">
-
-                  {msg.role === "assistant"
-                    ? "PharmaAI"
-                    : "You"}
-
+                <span className="text-[11px] font-semibold opacity-80">
+                  {msg.role === "assistant" ? "PharmaAI" : "You"}
                 </span>
-
               </div>
-
-              <p className="whitespace-pre-wrap text-sm">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">
                 {msg.text}
               </p>
-
             </div>
-
           </div>
-
         ))}
 
         {loading && (
-
           <div className="flex justify-start">
-
-            <div className="rounded-xl border bg-white px-4 py-3 shadow">
-
-              <div className="flex items-center gap-2">
-
-                <Bot size={18} />
-
-                <span className="text-sm font-medium">
-                  PharmaAI is thinking...
-                </span>
-
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-text-secondary)]">
+                <Bot size={14} className="text-[var(--color-primary)]" />
+                <span>PharmaAI is thinking...</span>
               </div>
-
-              <div className="mt-3 flex gap-2">
-
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-600"></div>
-
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-600 [animation-delay:0.2s]"></div>
-
-                <div className="h-2 w-2 animate-bounce rounded-full bg-blue-600 [animation-delay:0.4s]"></div>
-
+              <div className="mt-2 flex gap-1.5">
+                <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-primary)]" />
+                <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-primary)] [animation-delay:0.2s]" />
+                <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-primary)] [animation-delay:0.4s]" />
               </div>
-
             </div>
-
           </div>
-
         )}
-
-        <div ref={bottomRef} />
-
       </div>
-         {/* Input */}
 
-      <div className="border-t border-slate-200 p-4">
-
-        <div className="flex gap-3">
-
+      {/* Input Composer */}
+      <div className="border-t border-[var(--color-border)] bg-[var(--color-surface)] p-3 shrink-0">
+        <div className="flex gap-2">
           <input
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
                 send(message);
               }
             }}
-            placeholder="Ask PharmaAI anything..."
-            className="flex-1 rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            placeholder="Ask PharmaAI to edit fields, rewrite summary, or draft follow-up..."
+            className="h-10 flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20"
           />
-
           <button
+            type="button"
             onClick={() => send(message)}
-            disabled={loading}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+            disabled={loading || !message.trim()}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Send size={18} />
+            <Send size={15} />
             Send
           </button>
-
         </div>
-
-        <p className="mt-3 text-xs text-slate-500">
-          💡 Try:
-          <span className="ml-1 font-medium">
-            "Change hospital to Apollo Hospital"
-          </span>
-          ,
-          <span className="ml-1 font-medium">
-            "Rewrite the summary professionally"
-          </span>
-          ,
-          <span className="ml-1 font-medium">
-            "Generate a follow-up email"
-          </span>
+        <p className="mt-2 text-[11px] text-[var(--color-text-secondary)]">
+          Try: <span className="font-medium text-[var(--color-text-primary)]">"Change hospital to Apollo Hospital"</span> or <span className="font-medium text-[var(--color-text-primary)]">"Generate a follow-up email"</span>
         </p>
-
       </div>
-
     </div>
   );
 }

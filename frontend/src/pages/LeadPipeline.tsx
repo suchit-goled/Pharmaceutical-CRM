@@ -101,7 +101,7 @@ export default function LeadPipeline() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
+          className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
         >
           <Plus size={16} /> Add Prospect
         </button>
@@ -114,8 +114,8 @@ export default function LeadPipeline() {
           const stageColors: Record<string, string> = {
             New: "border-t-blue-500",
             Contacted: "border-t-amber-500",
-            Qualified: "border-t-purple-500",
-            Proposal: "border-t-indigo-500",
+            Qualified: "border-t-primary",
+            Proposal: "border-t-info",
             Converted: "border-t-emerald-500",
           };
 
@@ -139,7 +139,7 @@ export default function LeadPipeline() {
                   >
                     <div className="flex items-start justify-between">
                       <h5 className="font-bold text-slate-900 text-xs">{lead.contact_name}</h5>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-soft text-primary">
                         Score {lead.lead_score}
                       </span>
                     </div>
@@ -296,7 +296,7 @@ export default function LeadPipeline() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Save Prospect
                 </button>

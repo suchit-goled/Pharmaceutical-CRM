@@ -152,7 +152,7 @@ export default function HCPDirectory() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="w-full md:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm"
+          className="w-full md:w-auto px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm"
         >
           <Plus size={16} /> Register New HCP
         </button>
@@ -179,12 +179,12 @@ export default function HCPDirectory() {
             <div
               key={hcp.id}
               onClick={() => setSelectedHCP(hcp)}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition cursor-pointer flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-base flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-primary-soft text-primary font-bold text-base flex items-center justify-center">
                       {hcp.first_name[0]}
                       {hcp.last_name[0]}
                     </div>
@@ -192,13 +192,13 @@ export default function HCPDirectory() {
                       <h4 className="font-bold text-slate-900 text-base">
                         Dr. {hcp.first_name} {hcp.last_name}
                       </h4>
-                      <p className="text-xs font-semibold text-indigo-600">{hcp.specialty}</p>
+                      <p className="text-xs font-semibold text-primary">{hcp.specialty}</p>
                     </div>
                   </div>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       hcp.prescribing_tier === "Tier 1"
-                        ? "bg-purple-100 text-purple-800"
+                        ? "bg-primary-soft text-primary"
                         : "bg-blue-100 text-blue-800"
                     }`}
                   >
@@ -230,7 +230,7 @@ export default function HCPDirectory() {
                 <span className="flex items-center gap-1 text-emerald-600 font-medium">
                   <ShieldCheck size={14} /> License Verified ({hcp.license_state})
                 </span>
-                <span className="text-indigo-600 font-semibold flex items-center gap-0.5">
+                <span className="text-primary font-semibold flex items-center gap-0.5">
                   Details <ChevronRight size={14} />
                 </span>
               </div>
@@ -245,7 +245,7 @@ export default function HCPDirectory() {
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200">
             <div className="flex items-start justify-between border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white font-bold text-lg flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-primary text-white font-bold text-lg flex items-center justify-center">
                   {selectedHCP.first_name[0]}
                   {selectedHCP.last_name[0]}
                 </div>
@@ -253,7 +253,7 @@ export default function HCPDirectory() {
                   <h3 className="text-xl font-bold text-slate-900">
                     Dr. {selectedHCP.first_name} {selectedHCP.last_name}
                   </h3>
-                  <p className="text-xs font-semibold text-indigo-600">{selectedHCP.specialty}</p>
+                  <p className="text-xs font-semibold text-primary">{selectedHCP.specialty}</p>
                 </div>
               </div>
               <button
@@ -272,7 +272,7 @@ export default function HCPDirectory() {
                 </div>
                 <div>
                   <p className="text-slate-400 font-medium">Prescribing Tier</p>
-                  <p className="font-bold text-indigo-700">{selectedHCP.prescribing_tier}</p>
+                  <p className="font-bold text-primary">{selectedHCP.prescribing_tier}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 font-medium">Preferred Channel</p>
@@ -413,7 +413,7 @@ export default function HCPDirectory() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Save Prescriber
                 </button>

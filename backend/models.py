@@ -247,7 +247,7 @@ class Lead(Base):
     specialty = Column(String(100), index=True, nullable=True)
     territory_id = Column(Integer, ForeignKey("territories.id"), nullable=True, index=True)
     assigned_rep_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
-    stage = Column(String(50), default="New", index=True)  # New, Contacted, Qualified, Proposal, Converted, Disqualified
+    stage = Column(String(50), default="New", index=True)  # New, Contacted, Qualified, Appointment Booked, Proposal, Converted, Lost
     lead_score = Column(Integer, default=50)
     source = Column(String(100), default="Inbound")
     notes = Column(Text, nullable=True)
@@ -255,8 +255,27 @@ class Lead(Base):
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
+    # Hospital Marketing Analytics & Unified Pipeline Extensions (nullable for backward compatibility)
+    lead_code = Column(String(50), unique=True, index=True, nullable=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=True, index=True)
+    contact_id = Column(Integer, ForeignKey("contacts.id"), nullable=True, index=True)
+    campaign_id = Column(Integer, ForeignKey("marketing_campaigns.id"), nullable=True, index=True)
+    utm_source = Column(String(100), nullable=True)
+    utm_medium = Column(String(100), nullable=True)
+    utm_campaign = Column(String(150), nullable=True)
+    last_interaction_at = Column(DateTime, nullable=True, index=True)
+    follow_up_date = Column(Date, nullable=True, index=True)
+    appointment_reference = Column(String(100), nullable=True)
+
     territory = relationship("Territory")
     assigned_rep = relationship("User")
+    contact = relationship("Contact", back_populates="leads", foreign_keys=[contact_id])
+    marketing_campaign = relationship("MarketingCampaign", back_populates="leads", foreign_keys=[campaign_id])
+    source_events = relationship("LeadSourceEvent", back_populates="lead", cascade="all, delete-orphan")
+    activities = relationship("LeadActivity", back_populates="lead", cascade="all, delete-orphan")
+    follow_ups = relationship("FollowUp", back_populates="lead", cascade="all, delete-orphan")
+    lead_appointments = relationship("LeadAppointment", back_populates="lead", cascade="all, delete-orphan")
+    conversations = relationship("Conversation", back_populates="lead")
 
 
 class Campaign(Base):
@@ -532,6 +551,325 @@ class UserConsent(Base):
     is_granted = Column(Boolean, default=True)
     granted_at = Column(DateTime, default=func.now())
     ip_address = Column(String(50), nullable=True)
+
+
+# =========================================================================
+# Hospital Marketing Analytics, Communication & Unified Lead Pipeline Models
+# =========================================================================
+
+class Hospital(Base):
+    __tablename__ = "hospitals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_code = Column(String(50), unique=True, index=True, nullable=False)  # e.g., HOSP-001
+    name = Column(String(255), nullable=False, index=True)
+    location = Column(String(120), nullable=False)
+    address = Column(String(255), nullable=True)
+    city = Column(String(100), default="Bengaluru")
+    state = Column(String(100), default="Karnataka")
+    pin_code = Column(String(20), default="560103")
+    phone = Column(String(50), nullable=True)
+    whatsapp_number = Column(String(50), nullable=True)
+    email = Column(String(120), nullable=True)
+    website_url = Column(String(255), nullable=True)
+    integration_mode = Column(String(50), default="Demo / Sandbox")
+    knowledge_base = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    integrations = relationship("HospitalIntegration", back_populates="hospital", cascade="all, delete-orphan")
+    marketing_campaigns = relationship("MarketingCampaign", back_populates="hospital", cascade="all, delete-orphan")
+
+
+class HospitalIntegration(Base):
+    __tablename__ = "hospital_integrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    provider = Column(String(50), nullable=False, index=True)  # meta_ads, google_analytics, whatsapp_business
+    display_name = Column(String(120), nullable=False)
+    account_name = Column(String(255), nullable=False)
+    account_id = Column(String(120), nullable=False)
+    website_identifier = Column(String(255), nullable=True)
+    phone_identifier = Column(String(100), nullable=True)
+    integration_mode = Column(String(50), default="Demo / Sandbox")
+    sync_status = Column(String(40), default="Synced", index=True)  # Synced, Failed, Syncing
+    last_sync_at = Column(DateTime, nullable=True)
+    last_error_message = Column(Text, nullable=True)
+    config_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("hospital_id", "provider", name="uq_hospital_integration_provider"),
+    )
+
+    hospital = relationship("Hospital", back_populates="integrations")
+    sync_logs = relationship("IntegrationSyncLog", back_populates="integration", cascade="all, delete-orphan")
+
+
+class MarketingCampaign(Base):
+    __tablename__ = "marketing_campaigns"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    campaign_code = Column(String(64), unique=True, index=True, nullable=False)
+    platform = Column(String(50), default="Meta Ads", index=True)
+    name = Column(String(255), nullable=False, index=True)
+    objective = Column(String(120), nullable=False)
+    department = Column(String(120), nullable=True)
+    status = Column(String(40), default="Active", index=True)  # Active, Paused, Completed
+    budget_inr = Column(Float, default=0.0)
+    daily_budget_inr = Column(Float, default=0.0)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=True)
+    lead_form_name = Column(String(255), nullable=True)
+    utm_campaign = Column(String(120), index=True, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    hospital = relationship("Hospital", back_populates="marketing_campaigns")
+    daily_metrics = relationship("CampaignDailyMetric", back_populates="campaign", cascade="all, delete-orphan")
+    leads = relationship("Lead", back_populates="marketing_campaign")
+
+
+class CampaignDailyMetric(Base):
+    __tablename__ = "campaign_daily_metrics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    campaign_id = Column(Integer, ForeignKey("marketing_campaigns.id", ondelete="CASCADE"), nullable=False, index=True)
+    metric_date = Column(Date, nullable=False, index=True)
+    spend_inr = Column(Float, default=0.0)
+    impressions = Column(Integer, default=0)
+    reach = Column(Integer, default=0)
+    clicks = Column(Integer, default=0)
+    leads_count = Column(Integer, default=0)
+
+    __table_args__ = (
+        UniqueConstraint("campaign_id", "metric_date", name="uq_campaign_daily_date"),
+    )
+
+    campaign = relationship("MarketingCampaign", back_populates="daily_metrics")
+
+
+class WebsiteDailyAnalytics(Base):
+    __tablename__ = "website_daily_analytics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    metric_date = Column(Date, nullable=False, index=True)
+    active_users = Column(Integer, default=0)
+    new_users = Column(Integer, default=0)
+    sessions = Column(Integer, default=0)
+    engaged_sessions = Column(Integer, default=0)
+    avg_engagement_time_sec = Column(Float, default=0.0)
+    page_views = Column(Integer, default=0)
+    appointment_form_submissions = Column(Integer, default=0)
+    contact_form_submissions = Column(Integer, default=0)
+    whatsapp_button_clicks = Column(Integer, default=0)
+    landing_pages_json = Column(JSON, nullable=True)
+    device_categories_json = Column(JSON, nullable=True)
+    geo_distribution_json = Column(JSON, nullable=True)
+    key_events_json = Column(JSON, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("hospital_id", "metric_date", name="uq_website_daily_date"),
+    )
+
+
+class WebsiteAcquisitionMetric(Base):
+    __tablename__ = "website_acquisition_metrics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    metric_date = Column(Date, nullable=False, index=True)
+    channel = Column(String(80), nullable=False, index=True)  # Organic Search, Paid Social, Paid Search, Direct, Referral
+    source_medium = Column(String(120), nullable=True)
+    active_users = Column(Integer, default=0)
+    new_users = Column(Integer, default=0)
+    sessions = Column(Integer, default=0)
+    engaged_sessions = Column(Integer, default=0)
+    key_events = Column(Integer, default=0)
+    form_submissions = Column(Integer, default=0)
+
+    __table_args__ = (
+        UniqueConstraint("hospital_id", "metric_date", "channel", name="uq_website_acq_date_channel"),
+    )
+
+
+class Contact(Base):
+    __tablename__ = "contacts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    full_name = Column(String(255), nullable=False, index=True)
+    normalized_phone = Column(String(30), nullable=False, index=True)
+    phone_display = Column(String(50), nullable=False)
+    normalized_email = Column(String(150), nullable=True, index=True)
+    whatsapp_id = Column(String(50), nullable=True, index=True)
+    locality = Column(String(120), nullable=True)
+    preferred_language = Column(String(50), default="English")
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("hospital_id", "normalized_phone", name="uq_hospital_contact_phone"),
+    )
+
+    leads = relationship("Lead", back_populates="contact")
+    conversations = relationship("Conversation", back_populates="contact")
+
+
+class LeadSourceEvent(Base):
+    __tablename__ = "lead_source_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    lead_id = Column(Integer, ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    contact_id = Column(Integer, ForeignKey("contacts.id"), nullable=True, index=True)
+    campaign_id = Column(Integer, ForeignKey("marketing_campaigns.id"), nullable=True, index=True)
+    external_event_id = Column(String(150), unique=True, index=True, nullable=False)
+    source_channel = Column(String(80), nullable=False, index=True)  # Meta Ads, Website Form, WhatsApp
+    event_type = Column(String(80), nullable=False)
+    is_original_source = Column(Boolean, default=False)
+    utm_source = Column(String(100), nullable=True)
+    utm_medium = Column(String(100), nullable=True)
+    utm_campaign = Column(String(150), nullable=True)
+    enquiry_summary = Column(Text, nullable=True)
+    metadata_json = Column(JSON, nullable=True)
+    recorded_at = Column(DateTime, default=func.now(), index=True)
+
+    lead = relationship("Lead", back_populates="source_events")
+    campaign = relationship("MarketingCampaign")
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    conversation_code = Column(String(50), unique=True, index=True, nullable=False)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    contact_id = Column(Integer, ForeignKey("contacts.id"), nullable=False, index=True)
+    lead_id = Column(Integer, ForeignKey("leads.id"), nullable=True, index=True)
+    channel = Column(String(40), default="whatsapp", index=True)
+    external_thread_id = Column(String(120), unique=True, index=True, nullable=False)
+    status = Column(String(40), default="open", index=True)  # open, closed
+    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    unread_count = Column(Integer, default=0, index=True)
+    last_message_preview = Column(String(500), nullable=True)
+    last_message_at = Column(DateTime, default=func.now(), index=True)
+    first_inbound_at = Column(DateTime, nullable=True)
+    first_response_at = Column(DateTime, nullable=True)
+    first_response_seconds = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    contact = relationship("Contact", back_populates="conversations")
+    lead = relationship("Lead", back_populates="conversations")
+    assigned_to = relationship("User")
+    messages = relationship("ConversationMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    conversation_id = Column(Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True)
+    external_message_id = Column(String(150), unique=True, index=True, nullable=False)
+    direction = Column(String(20), nullable=False, index=True)  # inbound, outbound
+    sender_type = Column(String(30), default="contact")  # contact, employee, system
+    sender_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    sender_name = Column(String(150), nullable=False)
+    body = Column(Text, nullable=False)
+    delivery_status = Column(String(30), default="delivered")  # sent, delivered, read, received
+    ai_generated_draft = Column(Boolean, default=False)
+    inquiry_category = Column(String(80), nullable=True)
+    sent_at = Column(DateTime, default=func.now(), index=True)
+
+    conversation = relationship("Conversation", back_populates="messages")
+    sender_user = relationship("User")
+
+
+class LeadActivity(Base):
+    __tablename__ = "lead_activities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    lead_id = Column(Integer, ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    actor_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    actor_name = Column(String(150), nullable=False)
+    activity_type = Column(String(80), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    metadata_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=func.now(), index=True)
+
+    lead = relationship("Lead", back_populates="activities")
+
+
+class FollowUp(Base):
+    __tablename__ = "follow_ups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    lead_id = Column(Integer, ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    title = Column(String(255), nullable=False)
+    notes = Column(Text, nullable=True)
+    due_date = Column(Date, nullable=False, index=True)
+    due_time = Column(String(30), default="11:00 AM")
+    priority = Column(String(30), default="Medium")
+    status = Column(String(30), default="Pending", index=True)  # Pending, Completed, Cancelled
+    completed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=func.now())
+
+    lead = relationship("Lead", back_populates="follow_ups")
+    assigned_to = relationship("User", foreign_keys=[assigned_to_id])
+
+
+class LeadAppointment(Base):
+    __tablename__ = "lead_appointments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    appointment_ref = Column(String(64), unique=True, index=True, nullable=False)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    lead_id = Column(Integer, ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    contact_id = Column(Integer, ForeignKey("contacts.id"), nullable=True, index=True)
+    department = Column(String(120), nullable=False, index=True)
+    appointment_date = Column(Date, nullable=False, index=True)
+    slot_time = Column(String(40), nullable=False)
+    visit_type = Column(String(80), default="OPD Consultation")
+    status = Column(String(40), default="Booked", index=True)  # Requested, Booked, Confirmed, Completed, Cancelled
+    notes = Column(Text, nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=func.now())
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    lead = relationship("Lead", back_populates="lead_appointments")
+    contact = relationship("Contact")
+
+
+class IntegrationSyncLog(Base):
+    __tablename__ = "integration_sync_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    hospital_id = Column(String(50), ForeignKey("hospitals.hospital_code"), nullable=False, index=True)
+    integration_id = Column(Integer, ForeignKey("hospital_integrations.id", ondelete="CASCADE"), nullable=True, index=True)
+    provider = Column(String(50), nullable=False, index=True)
+    sync_code = Column(String(80), unique=True, index=True, nullable=False)
+    trigger_type = Column(String(50), default="manual_sync")
+    status = Column(String(30), default="SUCCESS", index=True)  # SUCCESS, FAILED
+    records_processed = Column(Integer, default=0)
+    summary = Column(String(500), nullable=False)
+    error_detail = Column(Text, nullable=True)
+    started_at = Column(DateTime, default=func.now())
+    completed_at = Column(DateTime, default=func.now(), index=True)
+
+    integration = relationship("HospitalIntegration", back_populates="sync_logs")
+
 
 
 

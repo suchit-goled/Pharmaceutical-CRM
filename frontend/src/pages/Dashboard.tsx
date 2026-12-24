@@ -171,7 +171,7 @@ export default function Dashboard() {
   const primaryAction = () => {
     if (role === "PATIENT") return { label: "Book Appointment", to: "/appointments" };
     if (role === "PHARMACIST") return { label: "View Dispensing Queue", to: "/pharmacy-orders" };
-    if (role === "ADMIN") return { label: "Manage Users", to: "/users" };
+    if (role === "ADMIN") return { label: "Manage Users", to: "/admin/users" };
     return { label: "Log Visit (AI)", to: "/log-interaction" };
   };
 
@@ -292,7 +292,7 @@ export default function Dashboard() {
               <Card>
                 <CardHeader>
                   <CardTitle>Recent Audit Events</CardTitle>
-                  <Button variant="ghost" size="sm" onClick={() => navigate("/audit-logs")}>
+                  <Button variant="ghost" size="sm" onClick={() => navigate("/admin/audit-logs")}>
                     View all
                   </Button>
                 </CardHeader>

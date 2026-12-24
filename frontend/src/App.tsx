@@ -12,7 +12,12 @@ import InteractionHistory from "./pages/InteractionHistory";
 import HCPDirectory from "./pages/HCPDirectory";
 import HCODirectory from "./pages/HCODirectory";
 import ProductCatalogue from "./pages/ProductCatalogue";
-import LeadPipeline from "./pages/LeadPipeline";
+import HospitalOverviewPage from "./pages/hospital/HospitalOverviewPage";
+import MetaAdsPage from "./pages/hospital/MetaAdsPage";
+import GoogleAnalyticsPage from "./pages/hospital/GoogleAnalyticsPage";
+import WhatsAppInboxPage from "./pages/hospital/WhatsAppInboxPage";
+import HospitalLeadPipelinePage from "./pages/hospital/HospitalLeadPipelinePage";
+import HospitalIntegrationsPage from "./pages/hospital/HospitalIntegrationsPage";
 import TaskManagement from "./pages/TaskManagement";
 import CampaignManagement from "./pages/CampaignManagement";
 import UserManagement from "./pages/UserManagement";
@@ -29,9 +34,10 @@ import NotFound from "./pages/NotFound";
 interface ProtectedRouteProps {
   children: React.ReactNode;
   adminOnly?: boolean;
+  allowedRoles?: string[];
 }
 
-function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
+function ProtectedRoute({ children, adminOnly = false, allowedRoles }: ProtectedRouteProps) {
   const { user, token, loading } = useAuth();
 
   if (loading) {
@@ -50,6 +56,10 @@ function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
   }
 
   if (adminOnly && user?.role !== "ADMIN") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -165,10 +175,50 @@ export default function App() {
                 }
               />
               <Route
+                path="/leads/overview"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <HospitalOverviewPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/leads/meta-ads"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <MetaAdsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/leads/google-analytics"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <GoogleAnalyticsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/leads/whatsapp-inbox"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <WhatsAppInboxPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/leads/integrations"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <HospitalIntegrationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/leads"
                 element={
-                  <ProtectedRoute>
-                    <LeadPipeline />
+                  <ProtectedRoute allowedRoles={["ADMIN", "MEDICAL_DIRECTOR", "SALES_REP"]}>
+                    <HospitalLeadPipelinePage />
                   </ProtectedRoute>
                 }
               />

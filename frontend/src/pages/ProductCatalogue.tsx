@@ -83,7 +83,7 @@ export default function ProductCatalogue() {
       {/* Control Bar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row flex-1 items-center gap-3 w-full">
-          <div className="flex items-center gap-2 border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 text-slate-600 w-full sm:max-w-md focus-within:ring-2 focus-within:ring-indigo-500 focus-within:bg-white transition">
+          <div className="flex items-center gap-2 border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 text-slate-600 w-full sm:max-w-md focus-within:ring-2 focus-within:focus:border-primary focus-within:bg-white transition">
             <Search size={16} className="text-slate-400 shrink-0" />
             <input
               value={search}
@@ -131,7 +131,7 @@ export default function ProductCatalogue() {
               <div
                 key={p.id}
                 onClick={() => setSelectedProduct(p)}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-indigo-300 transition cursor-pointer flex flex-col justify-between group"
+                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-primary/30 transition cursor-pointer flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-start gap-3">
@@ -176,7 +176,7 @@ export default function ProductCatalogue() {
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-slate-400 text-[11px]">Schedule &amp; MRP:</span>
-                      <span className="font-bold text-indigo-700">
+                      <span className="font-bold text-primary">
                         {p.schedule_category || "Schedule H"} • ₹{(p.mrp_inr || 100).toFixed(2)}
                       </span>
                     </div>
@@ -194,7 +194,7 @@ export default function ProductCatalogue() {
 
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                   <span className="text-[11px] text-slate-400">Pkg: {p.package_size}</span>
-                  <span className="text-indigo-600 font-semibold group-hover:translate-x-0.5 transition-transform">
+                  <span className="text-primary font-semibold group-hover:translate-x-0.5 transition-transform">
                     View Monograph &rarr;
                   </span>
                 </div>
@@ -252,7 +252,7 @@ export default function ProductCatalogue() {
                 </div>
                 <div>
                   <p className="text-slate-400 font-medium">Schedule &amp; MRP</p>
-                  <p className="font-bold text-indigo-700">
+                  <p className="font-bold text-primary">
                     {selectedProduct.schedule_category || "Schedule H"} • ₹{(selectedProduct.mrp_inr || 100).toFixed(2)}
                   </p>
                 </div>
@@ -260,10 +260,10 @@ export default function ProductCatalogue() {
 
               <div>
                 <h5 className="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
-                  <ShieldAlert size={14} className="text-indigo-600" />
+                  <ShieldAlert size={14} className="text-primary" />
                   Approved Clinical Indications (CDSCO / DCGI Verified)
                 </h5>
-                <p className="p-3 bg-indigo-50/50 border border-indigo-100 rounded-2xl text-slate-700 leading-relaxed text-xs">
+                <p className="p-3 bg-primary-soft/50 border border-primary/30 rounded-2xl text-slate-700 leading-relaxed text-xs">
                   {selectedProduct.approved_indications || "Indicated for specific therapeutic management according to medical practitioner guidelines."}
                 </p>
               </div>

@@ -113,7 +113,7 @@ export default function UserManagement() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
+          className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
         >
           <Plus size={16} /> Create User Account
         </button>
@@ -135,7 +135,7 @@ export default function UserManagement() {
           <tbody className="divide-y divide-slate-100">
             {users.map((u) => {
               const roleColors: Record<string, string> = {
-                ADMIN: "bg-purple-100 text-purple-800",
+                ADMIN: "bg-primary-soft text-primary",
                 SALES_REP: "bg-blue-100 text-blue-800",
                 MEDICAL_DIRECTOR: "bg-amber-100 text-amber-800",
                 COMPLIANCE_OFFICER: "bg-emerald-100 text-emerald-800",
@@ -266,7 +266,7 @@ export default function UserManagement() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Create User
                 </button>

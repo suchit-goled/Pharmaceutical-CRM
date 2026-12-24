@@ -194,7 +194,7 @@ export default function MedicalReports() {
               {!isDoctor && (
                 <button
                   onClick={() => setShowUploadModal(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md transition"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary text-white text-sm font-semibold rounded-xl shadow-md transition"
                 >
                   <Upload size={18} />
                   Upload Diagnostic Report
@@ -206,7 +206,7 @@ export default function MedicalReports() {
           {/* Reports List */}
           {loading ? (
             <div className="flex justify-center items-center py-16">
-              <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-10 h-10 border-4 border-primary/30 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : reports.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
@@ -220,7 +220,7 @@ export default function MedicalReports() {
               {!isDoctor && (
                 <button
                   onClick={() => setShowUploadModal(true)}
-                  className="mt-4 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs font-semibold transition"
+                  className="mt-4 px-4 py-2 bg-primary-soft text-primary hover:bg-primary-soft rounded-xl text-xs font-semibold transition"
                 >
                   Upload Your First Lab Report
                 </button>
@@ -234,7 +234,7 @@ export default function MedicalReports() {
                 return (
                   <div
                     key={rep.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-200 transition flex flex-col justify-between"
+                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-primary/30 transition flex flex-col justify-between"
                   >
                     <div>
                       {/* Badge Header */}
@@ -277,7 +277,7 @@ export default function MedicalReports() {
                       {rep.biomarkers && Object.keys(rep.biomarkers).length > 0 && (
                         <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3 space-y-1.5">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                            <Microscope size={12} className="text-indigo-600" />
+                            <Microscope size={12} className="text-primary" />
                             Clinical Biomarkers
                           </span>
                           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -303,13 +303,13 @@ export default function MedicalReports() {
 
                       {/* Doctor Clinical Observations */}
                       {rep.clinical_observations && (
-                        <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-xs mb-3 space-y-1">
-                          <p className="font-semibold text-indigo-900 flex items-center gap-1">
+                        <div className="bg-primary-soft/70 border border-primary/30 rounded-xl p-3 text-xs mb-3 space-y-1">
+                          <p className="font-semibold text-primary flex items-center gap-1">
                             <Stethoscope size={13} /> Doctor Observation:
                           </p>
-                          <p className="text-indigo-800 text-[11px]">{rep.clinical_observations}</p>
+                          <p className="text-primary text-[11px]">{rep.clinical_observations}</p>
                           {rep.reviewed_by_name && (
-                            <p className="text-[10px] text-indigo-500 font-medium">
+                            <p className="text-[10px] text-primary0 font-medium">
                               Reviewed by {rep.reviewed_by_name}
                             </p>
                           )}
@@ -340,7 +340,7 @@ export default function MedicalReports() {
                               clinical_observations: rep.clinical_observations || ""
                             });
                           }}
-                          className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                          className="flex-1 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                         >
                           {isReviewed ? "Edit Observations" : "Review & Record"}
                         </button>
@@ -362,7 +362,7 @@ export default function MedicalReports() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <Upload size={18} className="text-indigo-600" />
+                <Upload size={18} className="text-primary" />
                 Upload Medical Diagnostic Report
               </h3>
               <button onClick={() => setShowUploadModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -381,7 +381,7 @@ export default function MedicalReports() {
                   placeholder="e.g. Fasting Blood Sugar & Lipid Profile"
                   value={uploadForm.title}
                   onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -393,7 +393,7 @@ export default function MedicalReports() {
                   <select
                     value={uploadForm.test_category}
                     onChange={(e) => setUploadForm({ ...uploadForm, test_category: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   >
                     <option value="Biochemistry">Biochemistry (FBS, HbA1c)</option>
                     <option value="Hematology">Hematology (CBC, ESR)</option>
@@ -415,7 +415,7 @@ export default function MedicalReports() {
                     required
                     value={uploadForm.report_date}
                     onChange={(e) => setUploadForm({ ...uploadForm, report_date: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   />
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function MedicalReports() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Attach Report File (PDF, PNG, JPG)
                 </label>
-                <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center hover:border-indigo-400 transition cursor-pointer bg-slate-50/50">
+                <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center border-primary/30 transition cursor-pointer bg-slate-50/50">
                   <Upload className="mx-auto text-slate-400 mb-2" size={24} />
                   <p className="text-xs font-medium text-slate-600">
                     Click to browse or drop diagnostic report document
@@ -460,7 +460,7 @@ export default function MedicalReports() {
                 <button
                   type="submit"
                   disabled={submittingUpload}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingUpload ? "Uploading..." : "Save & Share with Doctor"}
                 </button>
@@ -476,7 +476,7 @@ export default function MedicalReports() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <Stethoscope size={18} className="text-indigo-600" />
+                <Stethoscope size={18} className="text-primary" />
                 Record Clinical Observations
               </h3>
               <button onClick={() => setSelectedReport(null)} className="text-slate-400 hover:text-slate-600">
@@ -505,7 +505,7 @@ export default function MedicalReports() {
                   placeholder="Record your diagnostic assessment, review of lab values (e.g. FBS mg/dL), therapy adjustments, or patient recommendations..."
                   value={reviewForm.clinical_observations}
                   onChange={(e) => setReviewForm({ ...reviewForm, clinical_observations: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -520,7 +520,7 @@ export default function MedicalReports() {
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingReview ? "Saving..." : "Confirm & Mark Reviewed"}
                 </button>

@@ -108,7 +108,7 @@ export default function TaskManagement() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
+          className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
         >
           <Plus size={16} /> New Follow-up Task
         </button>
@@ -129,14 +129,14 @@ export default function TaskManagement() {
               className={`p-4 rounded-2xl border transition flex items-start gap-4 ${
                 isDone
                   ? "bg-slate-50 border-slate-200 opacity-60"
-                  : "bg-white border-slate-200 shadow-sm hover:border-indigo-300"
+                  : "bg-white border-slate-200 shadow-sm hover:border-primary/30"
               }`}
             >
               <input
                 type="checkbox"
                 checked={isDone}
                 onChange={() => toggleStatus(task)}
-                className="mt-1 w-5 h-5 rounded text-indigo-600 cursor-pointer"
+                className="mt-1 w-5 h-5 rounded text-primary cursor-pointer"
               />
 
               <div className="flex-1 min-w-0">
@@ -165,7 +165,7 @@ export default function TaskManagement() {
                 )}
 
                 <div className="mt-2 flex items-center gap-4 text-[11px] text-slate-400">
-                  <span className="flex items-center gap-1 text-indigo-600 font-medium">
+                  <span className="flex items-center gap-1 text-primary font-medium">
                     <Calendar size={13} /> Due: {task.due_date}
                   </span>
                 </div>
@@ -243,7 +243,7 @@ export default function TaskManagement() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Create Task
                 </button>

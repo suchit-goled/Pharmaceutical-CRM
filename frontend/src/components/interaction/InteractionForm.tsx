@@ -84,10 +84,10 @@ export default function InteractionForm() {
       const reportDate = interaction.visitDate || new Date().toISOString().split("T")[0];
 
       const clinicalObs = [
-        `Consulting Doctor: ${interaction.doctor || "Dr. Gregory House"}`,
-        `Hospital / Facility: ${interaction.hospital || "MedIntel Specialty Hospital"}`,
+        `Consulting Doctor: ${interaction.doctor || "Not specified"}`,
+        `Hospital / Facility: ${interaction.hospital || "Not specified"}`,
         `Specialty: ${interaction.specialization || "General Medicine"}`,
-        `Therapy Regimen: ${interaction.product || "Standard Regimen"}`,
+        `Therapy Regimen: ${interaction.product || "Not specified"}`,
         `Samples / Units: ${interaction.samples || 0}`,
         "",
         "--- CLINICAL SUMMARY ---",
@@ -97,7 +97,7 @@ export default function InteractionForm() {
         interaction.notes || "No detailed notes recorded.",
         "",
         "--- FOLLOW-UP & CARE PLAN ---",
-        interaction.followUp ? `Review Date: ${interaction.followUp}` : "Routine follow-up in 4 weeks.",
+        interaction.followUp ? `Review Date: ${interaction.followUp}` : "Routine follow-up as advised.",
         interaction.outcomes ? `Outcomes: ${interaction.outcomes}` : ""
       ].join("\n");
 
@@ -111,12 +111,12 @@ export default function InteractionForm() {
         file_size_kb: 1024.0,
         clinical_observations: clinicalObs,
         biomarkers: {
-          doctor: interaction.doctor || "Dr. Gregory House",
-          hospital: interaction.hospital || "MedIntel Specialty Hospital",
-          prescribed_medication: interaction.product || "Telmisartan 40mg",
-          specialization: interaction.specialization || "Internal Medicine",
-          ai_confidence: `${interaction.confidence || 88}%`,
-          sentiment: interaction.sentiment || "Positive"
+          doctor: interaction.doctor || "Not specified",
+          hospital: interaction.hospital || "Not specified",
+          prescribed_medication: interaction.product || "Not specified",
+          specialization: interaction.specialization || "General Medicine",
+          ai_confidence: `${interaction.confidence || 0}%`,
+          sentiment: interaction.sentiment || "Neutral"
         }
       });
 
@@ -538,8 +538,8 @@ export default function InteractionForm() {
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Consulting Physician</span>
-                  <strong className="text-slate-900 text-sm">{interaction.doctor || "Dr. Gregory House, MBBS, MD"}</strong>
-                  <p className="text-[11px] text-slate-500">{interaction.hospital || "MedIntel Specialty Hospital"}</p>
+                  <strong className="text-slate-900 text-sm">{interaction.doctor || "Not specified"}</strong>
+                  <p className="text-[11px] text-slate-500">{interaction.hospital || "Not specified"}</p>
                 </div>
               </div>
 
@@ -553,7 +553,7 @@ export default function InteractionForm() {
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Prescribed Therapy</span>
                   <span className="font-semibold text-indigo-700">
-                    {interaction.product || "Telmisartan 40mg"}
+                    {interaction.product || "Not specified"}
                   </span>
                 </div>
               </div>

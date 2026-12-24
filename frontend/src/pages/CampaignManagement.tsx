@@ -79,7 +79,7 @@ export default function CampaignManagement() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
+          className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-sm"
         >
           <Plus size={16} /> Launch New Campaign
         </button>
@@ -98,7 +98,7 @@ export default function CampaignManagement() {
                 <div className="flex items-start justify-between">
                   <div>
                     <h4 className="font-bold text-slate-900 text-lg">{camp.name}</h4>
-                    <span className="text-xs px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold mt-1 inline-block">
+                    <span className="text-xs px-2 py-0.5 rounded-md bg-primary-soft text-primary font-semibold mt-1 inline-block">
                       {camp.therapeutic_area} • {camp.target_specialty}
                     </span>
                   </div>
@@ -124,7 +124,7 @@ export default function CampaignManagement() {
                   </div>
                   <div>
                     <span className="text-slate-400">Engaged HCPs:</span>
-                    <p className="font-semibold text-indigo-700">
+                    <p className="font-semibold text-primary">
                       {camp.engaged_count} / {camp.target_count} ({progress}%)
                     </p>
                   </div>
@@ -136,7 +136,7 @@ export default function CampaignManagement() {
                     <span className="font-bold text-slate-800">{progress}%</span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-2">
-                    <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${progress}%` }}></div>
+                    <div className="bg-primary h-2 rounded-full" style={{ width: `${progress}%` }}></div>
                   </div>
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default function CampaignManagement() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-xs shadow transition"
+                  className="px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-xl text-xs shadow transition"
                 >
                   Create Campaign
                 </button>

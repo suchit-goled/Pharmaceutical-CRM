@@ -106,22 +106,22 @@ export default function AIAssistant() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
-      <div className="flex items-center gap-2 mb-2">
-        <div className="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md">
-          <BrainCircuit size={20} />
+    <div className="flex flex-col h-full min-h-0 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 overflow-y-auto">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="w-9 h-9 bg-[var(--color-primary-soft)] text-[var(--color-primary)] rounded-[var(--radius-md)] flex items-center justify-center shrink-0">
+          <BrainCircuit size={18} />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
             {isPatient ? "Patient Consultation AI" : "Scientific Detailing AI"}
           </h2>
-          <span className="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
+          <span className="text-[11px] font-medium text-[var(--color-primary)]">
             {isPatient ? "EHR Report Generator" : "HCP Detailing Engine"}
           </span>
         </div>
       </div>
 
-      <p className="text-slate-500 text-xs sm:text-sm mb-4 leading-relaxed">
+      <p className="text-[var(--color-text-secondary)] text-xs mb-4 leading-relaxed">
         {isPatient
           ? "Paste your doctor or pharmacist consultation. MedIntel AI extracts diagnoses, prescribed therapies, and formats a verifiable Medical Report for your records."
           : "Paste HCP conversation notes and let MedIntel AI automatically extract clinical detailing, sentiment, and CRM fields."}
@@ -129,8 +129,8 @@ export default function AIAssistant() {
 
       {/* Quick Sample Chips */}
       <div className="mb-4">
-        <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">
-          {isPatient ? "💡 Quick Sample Consultations (Click to Test):" : "💡 Sample Detailing Transcripts:"}
+        <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block mb-1.5">
+          {isPatient ? "Quick Sample Consultations" : "Sample Detailing Transcripts"}
         </label>
         <div className="flex flex-col gap-1.5">
           {currentSamples.map((sample, idx) => (
@@ -138,32 +138,32 @@ export default function AIAssistant() {
               key={idx}
               type="button"
               onClick={() => setPrompt(sample.text)}
-              className="text-left px-3 py-1.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 text-xs text-slate-700 transition flex items-center justify-between group"
+              className="text-left px-3 py-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]/50 text-xs text-[var(--color-text-primary)] transition-colors flex items-center justify-between group"
             >
-              <span className="font-semibold text-[11px] group-hover:text-indigo-700">{sample.title}</span>
-              <span className="text-[10px] text-slate-400 group-hover:text-indigo-600 font-medium">Use Prompt →</span>
+              <span className="font-medium text-xs group-hover:text-[var(--color-primary)]">{sample.title}</span>
+              <span className="text-[11px] text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] font-medium">Use Prompt →</span>
             </button>
           ))}
         </div>
       </div>
 
       {generated && (
-        <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5">
-          <div className="font-semibold text-emerald-800 text-xs flex items-center gap-1.5">
-            <Sparkles size={14} className="text-emerald-600" />
+        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-success)]/30 bg-[var(--color-success)]/10 p-3">
+          <div className="font-semibold text-[var(--color-success)] text-xs flex items-center gap-1.5">
+            <Sparkles size={14} />
             AI Extraction Complete
           </div>
-          <p className="mt-0.5 text-xs text-emerald-700">
+          <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
             {isPatient
-              ? "Clinical details extracted. You can now save it directly as an official Medical Report below."
+              ? "Clinical details extracted. You can now save it directly as an official Medical Report."
               : "Review the extracted interaction details in the form before saving."}
           </p>
         </div>
       )}
 
       <textarea
-        rows={10}
-        className="w-full rounded-xl border border-slate-300 p-3.5 text-xs sm:text-sm shadow-sm transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none leading-relaxed"
+        rows={7}
+        className="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-xs sm:text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] transition-colors focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 outline-none leading-relaxed"
         placeholder={
           isPatient
             ? "Paste your consultation transcript or notes:\n\nExample:\nConsultation with Dr. Gregory House at MedIntel Specialty Hospital.\nPrescribed Telmisartan 40mg once daily.\nAdvised low-salt diet and review in 4 weeks."
@@ -174,9 +174,10 @@ export default function AIAssistant() {
       />
 
       <button
+        type="button"
         onClick={generate}
         disabled={loading}
-        className="mt-4 w-full rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 py-3 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-2"
+        className="mt-3 w-full h-10 rounded-[var(--radius-md)] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-medium text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
       >
         {loading ? (
           <div className="flex items-center justify-center gap-2">
@@ -209,44 +210,44 @@ export default function AIAssistant() {
       </button>
 
       {/* AI Extraction Status Checklist */}
-      <div className="mt-5 rounded-xl bg-slate-50 p-4 border border-slate-200">
-        <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wider mb-2.5">
+      <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-background)] p-3.5 border border-[var(--color-border)]">
+        <h3 className="font-semibold text-[11px] text-[var(--color-text-secondary)] uppercase tracking-wider mb-2.5">
           Extraction Status
         </h3>
 
         <div className="space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">{isPatient ? "Doctor Identified" : "HCP Extracted"}:</span>
-            <span className={interaction.doctor ? "font-semibold text-emerald-600" : "text-slate-400"}>
+            <span className="text-[var(--color-text-secondary)]">{isPatient ? "Doctor Identified" : "HCP Extracted"}:</span>
+            <span className={interaction.doctor ? "font-semibold text-[var(--color-success)]" : "text-[var(--color-text-secondary)]"}>
               {interaction.doctor ? `✓ ${interaction.doctor}` : "Waiting"}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">{isPatient ? "Hospital / Clinic" : "HCO Facility"}:</span>
-            <span className={interaction.hospital ? "font-semibold text-emerald-600" : "text-slate-400"}>
+            <span className="text-[var(--color-text-secondary)]">{isPatient ? "Hospital / Clinic" : "HCO Facility"}:</span>
+            <span className={interaction.hospital ? "font-semibold text-[var(--color-success)]" : "text-[var(--color-text-secondary)]"}>
               {interaction.hospital ? `✓ ${interaction.hospital}` : "Waiting"}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">{isPatient ? "Prescribed Medicine" : "Product Identified"}:</span>
-            <span className={interaction.product ? "font-semibold text-emerald-600" : "text-slate-400"}>
+            <span className="text-[var(--color-text-secondary)]">{isPatient ? "Prescribed Medicine" : "Product Identified"}:</span>
+            <span className={interaction.product ? "font-semibold text-[var(--color-success)]" : "text-[var(--color-text-secondary)]"}>
               {interaction.product ? `✓ ${interaction.product}` : "Waiting"}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">{isPatient ? "Clinical Care Plan" : "CRM Suggestions"}:</span>
-            <span className={interaction.summary ? "font-semibold text-emerald-600" : "text-slate-400"}>
+            <span className="text-[var(--color-text-secondary)]">{isPatient ? "Clinical Care Plan" : "CRM Suggestions"}:</span>
+            <span className={interaction.summary ? "font-semibold text-[var(--color-success)]" : "text-[var(--color-text-secondary)]"}>
               {interaction.summary ? "✓ Structured Summary" : "Waiting"}
             </span>
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
-          <span className="text-xs text-slate-600 font-medium">AI Confidence Score:</span>
-          <span className="font-bold text-sm text-indigo-600">
+        <div className="mt-3 pt-2.5 border-t border-[var(--color-border)] flex items-center justify-between">
+          <span className="text-xs text-[var(--color-text-secondary)] font-medium">AI Confidence Score:</span>
+          <span className="font-mono font-semibold text-sm text-[var(--color-primary)]">
             {interaction.confidence ?? 0}%
           </span>
         </div>

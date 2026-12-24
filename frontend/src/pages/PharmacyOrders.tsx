@@ -179,7 +179,7 @@ export default function PharmacyOrders() {
             {!isPharmacist && (
               <button
                 onClick={() => setShowOrderModal(true)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md transition"
+                className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary text-white text-sm font-semibold rounded-xl shadow-md transition"
               >
                 <Plus size={18} />
                 Order Medicine From Pharmacy
@@ -190,7 +190,7 @@ export default function PharmacyOrders() {
           {/* Orders List */}
           {loading ? (
             <div className="flex justify-center items-center py-16">
-              <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-10 h-10 border-4 border-primary/30 border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : orders.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
@@ -204,7 +204,7 @@ export default function PharmacyOrders() {
               {!isPharmacist && (
                 <button
                   onClick={() => setShowOrderModal(true)}
-                  className="mt-4 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs font-semibold transition"
+                  className="mt-4 px-4 py-2 bg-primary-soft text-primary hover:bg-primary-soft rounded-xl text-xs font-semibold transition"
                 >
                   Submit a Prescription Order
                 </button>
@@ -220,7 +220,7 @@ export default function PharmacyOrders() {
                 return (
                   <div
                     key={ord.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-200 transition flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-primary/30 transition flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
                   >
                     <div className="space-y-2 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -232,7 +232,7 @@ export default function PharmacyOrders() {
                             isDispensed
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               : isReady
-                              ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                              ? "bg-primary-soft text-primary border border-primary/30"
                               : isPreparing
                               ? "bg-blue-50 text-blue-700 border border-blue-200"
                               : "bg-amber-50 text-amber-700 border border-amber-200"
@@ -261,7 +261,7 @@ export default function PharmacyOrders() {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold shrink-0">
                           <Pill size={20} />
                         </div>
                         <div>
@@ -284,7 +284,7 @@ export default function PharmacyOrders() {
                       )}
 
                       {ord.pharmacist_notes && (
-                        <p className="text-xs text-indigo-900 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-100">
+                        <p className="text-xs text-primary bg-primary-soft/70 p-2.5 rounded-xl border border-primary/30">
                           <strong>Pharmacist Advisory:</strong> {ord.pharmacist_notes}
                         </p>
                       )}
@@ -301,7 +301,7 @@ export default function PharmacyOrders() {
                               pharmacist_notes: ord.pharmacist_notes || ""
                             });
                           }}
-                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                          className="px-4 py-2 bg-primary hover:bg-primary text-white text-xs font-semibold rounded-xl shadow-sm transition"
                         >
                           Update Dispensing Status
                         </button>
@@ -346,7 +346,7 @@ export default function PharmacyOrders() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <PackageCheck size={18} className="text-indigo-600" />
+                <PackageCheck size={18} className="text-primary" />
                 Submit Prescription to Pharmacy
               </h3>
               <button onClick={() => setShowOrderModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -363,7 +363,7 @@ export default function PharmacyOrders() {
                   required
                   value={orderForm.prescription_id}
                   onChange={(e) => setOrderForm({ ...orderForm, prescription_id: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 >
                   <option value="">-- Choose Active Prescription --</option>
                   {prescriptions.map((p) => (
@@ -389,7 +389,7 @@ export default function PharmacyOrders() {
                       onClick={() => setOrderForm({ ...orderForm, delivery_type: m.id as any })}
                       className={`py-2 px-3 text-xs font-semibold rounded-xl border transition flex items-center justify-center gap-2 ${
                         orderForm.delivery_type === m.id
-                          ? "bg-indigo-50 border-indigo-600 text-indigo-700"
+                          ? "bg-primary-soft border-primary/30 text-primary"
                           : "border-slate-200 text-slate-600 hover:bg-slate-50"
                       }`}
                     >
@@ -411,7 +411,7 @@ export default function PharmacyOrders() {
                     placeholder="e.g. #42, 12th Cross, Indiranagar, Bengaluru - 560038"
                     value={orderForm.delivery_address}
                     onChange={(e) => setOrderForm({ ...orderForm, delivery_address: e.target.value })}
-                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                    className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                   />
                 </div>
               )}
@@ -425,7 +425,7 @@ export default function PharmacyOrders() {
                   placeholder="Special instructions, pickup time preferences, or allergy notes..."
                   value={orderForm.patient_notes}
                   onChange={(e) => setOrderForm({ ...orderForm, patient_notes: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -440,7 +440,7 @@ export default function PharmacyOrders() {
                 <button
                   type="submit"
                   disabled={submittingOrder}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingOrder ? "Submitting..." : "Send Prescription to Pharmacy"}
                 </button>
@@ -456,7 +456,7 @@ export default function PharmacyOrders() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <PackageCheck size={18} className="text-indigo-600" />
+                <PackageCheck size={18} className="text-primary" />
                 Process Prescription Dispensing
               </h3>
               <button onClick={() => setSelectedOrder(null)} className="text-slate-400 hover:text-slate-600">
@@ -488,7 +488,7 @@ export default function PharmacyOrders() {
                 <select
                   value={statusUpdateForm.status}
                   onChange={(e) => setStatusUpdateForm({ ...statusUpdateForm, status: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 >
                   <option value="Preparing">Preparing Medication Package</option>
                   <option value="Ready for Pickup">Ready for Patient Pickup</option>
@@ -506,7 +506,7 @@ export default function PharmacyOrders() {
                   placeholder="Record batch lot number, expiration verified, verbal counseling provided..."
                   value={statusUpdateForm.pharmacist_notes}
                   onChange={(e) => setStatusUpdateForm({ ...statusUpdateForm, pharmacist_notes: e.target.value })}
-                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-600"
+                  className="w-full text-sm border border-slate-200 rounded-xl p-2.5 outline-none focus:border-primary/30"
                 />
               </div>
 
@@ -521,7 +521,7 @@ export default function PharmacyOrders() {
                 <button
                   type="submit"
                   disabled={submittingStatus}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition"
+                  className="px-5 py-2 bg-primary hover:bg-primary text-white rounded-xl text-xs font-semibold transition"
                 >
                   {submittingStatus ? "Updating..." : "Confirm Status Update"}
                 </button>
