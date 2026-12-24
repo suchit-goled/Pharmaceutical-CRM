@@ -23,4 +23,8 @@ dependencies = [
     "fpdf2>=2.8.2"
 ]
 
+[tool.vercel]
+entrypoint = "app:app"
 
+[tool.vercel.scripts]
+build = "npm --prefix frontend install && npm --prefix frontend run build"
