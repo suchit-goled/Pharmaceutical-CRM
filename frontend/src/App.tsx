@@ -3,7 +3,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ErrorBoundary from "./components/common/ErrorBoundary";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/react"
 
 // Pages
 import Login from "./pages/Login";
@@ -74,6 +74,7 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
           <BrowserRouter>
+            <Analytics />
             <Routes>
               {/* Public Route */}
               <Route path="/login" element={<Login />} />
